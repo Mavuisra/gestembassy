@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { boGet, boPost } from "../../shared/api/backofficeClient";
 import { useStaffAuth } from "../../shared/auth/StaffAuthContext";
 import { PageHeader, Panel, StatusBadge, fieldClass, formatDate, statusTone } from "./ui";
@@ -16,6 +17,7 @@ type Incident = {
 };
 
 export function BackofficeIncidentsPage() {
+ const { t } = useTranslation();
  const { token } = useStaffAuth();
  const [items, setItems] = useState<Incident[]>([]);
  const [error, setError] = useState("");
@@ -25,7 +27,7 @@ export function BackofficeIncidentsPage() {
  if (!token) return;
  boGet<Incident[]>("/incidents/", token)
  .then(setItems)
- .catch((err) => setError(err instanceof Error ? err.message : "Erreur"));
+ .catch((err) => setError(err instanceof Error ? err.message : t("bo.error")));
  }
 
  useEffect(() => {
@@ -54,83 +56,83 @@ export function BackofficeIncidentsPage() {
  setOpenForm(false);
  reload();
  } catch (err) {
- setError(err instanceof Error ? err.message : "Erreur");
+ setError(err instanceof Error ? err.message : t("bo.error"));
  }
  }
 
  return (
  <div>
  <PageHeader
- title="Incidents"
- subtitle="Assistance urgence et signalements citoyens."
+ title={t("bo.incidents.title")}
+ subtitle={t("bo.incidents.subtitle")}
  actions={
  <button
  type="button"
  className="btn-navy"
  onClick={() => setOpenForm((v) => !v)}
  >
- {openForm ? "Fermer" : "Nouveau signalement"}
+ {openForm ? t("bo.close") : t("bo.incidents.new")}
  </button>
  }
  />
  {error ? <p className="mb-3 text-sm text-rdc-red">{error}</p> : null}
 
  {openForm ? (
- <Panel title="Nouveau signalement" className="mb-4">
+ <Panel title={t("bo.incidents.new")} className="mb-4">
  <form onSubmit={onCreate} noValidate>
  <div className="grid gap-3 sm:grid-cols-2">
  <label className="text-sm font-semibold text-navy">
- Catégorie
+ {t("bo.col.category")}
  <select name="category" required className={fieldClass} defaultValue="other">
- <option value="arrest">Arrestation</option>
- <option value="passport_loss">Perte passeport</option>
- <option value="hospital">Hospitalisation</option>
- <option value="death">Décès</option>
- <option value="legal">Juridique</option>
- <option value="social">Sociale</option>
- <option value="other">Autre</option>
+ <option value="arrest">{t("bo.incidentCat.arrest")}</option>
+ <option value="passport_loss">{t("bo.incidentCat.passport_loss")}</option>
+ <option value="hospital">{t("bo.incidentCat.hospital")}</option>
+ <option value="death">{t("bo.incidentCat.death")}</option>
+ <option value="legal">{t("bo.incidentCat.legal")}</option>
+ <option value="social">{t("bo.incidentCat.social")}</option>
+ <option value="other">{t("bo.incidentCat.other")}</option>
  </select>
  </label>
  <label className="text-sm font-semibold text-navy">
- Priorité
+ {t("bo.col.priority")}
  <select name="priority" required className={fieldClass} defaultValue="medium">
- <option value="low">Basse</option>
- <option value="medium">Moyenne</option>
- <option value="high">Haute</option>
- <option value="critical">Critique</option>
+ <option value="low">{t("bo.priority.low")}</option>
+ <option value="medium">{t("bo.priority.medium")}</option>
+ <option value="high">{t("bo.priority.high")}</option>
+ <option value="critical">{t("bo.priority.critical")}</option>
  </select>
  </label>
  <label className="text-sm font-semibold text-navy">
- Nom
+ {t("bo.col.name")}
  <input name="full_name" required className={fieldClass} />
  </label>
  <label className="text-sm font-semibold text-navy">
- E-mail
+ {t("bo.email")}
  <input name="email" type="email" className={fieldClass} />
  </label>
  <label className="text-sm font-semibold text-navy sm:col-span-2">
- Description
+ {t("bo.incidents.description")}
  <textarea name="description" required rows={3} className={fieldClass} />
  </label>
  </div>
  <button type="submit" className="btn-navy mt-4">
- Enregistrer
+ {t("bo.save")}
  </button>
  </form>
  </Panel>
  ) : null}
 
- <Panel title={`${items.length} incident${items.length > 1 ? "s" : ""}`}>
+ <Panel title={t("bo.incidents.count", { count: items.length })}>
  <div className="overflow-x-auto">
  <table className="w-full min-w-[720px] text-left text-sm">
  <thead>
  <tr className="border-b border-line text-[11px] uppercase tracking-wide text-muted">
- <th className="pb-2 font-bold">Référence</th>
- <th className="pb-2 font-bold">Personne</th>
- <th className="pb-2 font-bold">Catégorie</th>
- <th className="pb-2 font-bold">Priorité</th>
- <th className="pb-2 font-bold">Statut</th>
- <th className="pb-2 font-bold">Créé</th>
+ <th className="pb-2 font-bold">{t("bo.col.reference")}</th>
+ <th className="pb-2 font-bold">{t("bo.col.person")}</th>
+ <th className="pb-2 font-bold">{t("bo.col.category")}</th>
+ <th className="pb-2 font-bold">{t("bo.col.priority")}</th>
+ <th className="pb-2 font-bold">{t("bo.col.status")}</th>
+ <th className="pb-2 font-bold">{t("bo.col.created")}</th>
  <th className="pb-2 font-bold" />
  </tr>
  </thead>
@@ -142,10 +144,10 @@ export function BackofficeIncidentsPage() {
  <div>{i.full_name}</div>
  <div className="text-xs text-muted">{i.email || "…"}</div>
  </td>
- <td className="py-3 text-muted">{i.category}</td>
+ <td className="py-3 text-muted">{t(`bo.incidentCat.${i.category}`, { defaultValue: i.category })}</td>
  <td className="py-3">
  <span className={`inline-flex border px-2 py-0.5 text-[11px] font-bold uppercase ${statusTone(i.priority)}`}>
- {i.priority}
+ {t(`bo.priority.${i.priority}`, { defaultValue: i.priority })}
  </span>
  </td>
  <td className="py-3">
@@ -157,14 +159,14 @@ export function BackofficeIncidentsPage() {
  to={`/backoffice/incidents/${i.reference}`}
  className="text-xs font-bold uppercase text-navy underline"
  >
- Ouvrir
+ {t("bo.open")}
  </Link>
  </td>
  </tr>
  ))}
  </tbody>
  </table>
- {items.length === 0 ? <p className="py-6 text-center text-sm text-muted">Aucun incident.</p> : null}
+ {items.length === 0 ? <p className="py-6 text-center text-sm text-muted">{t("bo.incidents.empty")}</p> : null}
  </div>
  </Panel>
  </div>

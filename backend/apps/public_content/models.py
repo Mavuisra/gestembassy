@@ -164,6 +164,34 @@ class VisaCategory(TimeStampedModel):
         return self.title_fr
 
 
+class EditorialPage(TimeStampedModel):
+    """Page éditoriale administrable (tourisme, investir, bourses)."""
+
+    class Slug(models.TextChoices):
+        TOURISM = "tourism", "Tourisme"
+        INVEST = "invest", "Investir"
+        SCHOLARSHIPS = "scholarships", "Bourses"
+
+    slug = models.SlugField(unique=True, max_length=40, choices=Slug.choices)
+    title_fr = models.CharField(max_length=255)
+    title_en = models.CharField(max_length=255, blank=True)
+    title_ko = models.CharField(max_length=255, blank=True)
+    intro_fr = models.TextField(blank=True)
+    intro_en = models.TextField(blank=True)
+    intro_ko = models.TextField(blank=True)
+    payload = models.JSONField(default=dict, blank=True)
+    is_published = models.BooleanField(default=True)
+    is_provisional = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["slug"]
+        verbose_name = "Page éditoriale"
+        verbose_name_plural = "Pages éditoriales"
+
+    def __str__(self) -> str:
+        return self.slug
+
+
 class ContactMessage(TimeStampedModel):
     """Demande de contact reçue via le formulaire public."""
 

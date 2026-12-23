@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { BackofficeLayout } from "../shared/layout/BackofficeLayout";
+import { AccountLayout } from "../shared/layout/AccountLayout";
 import { PublicLayout } from "../shared/layout/PublicLayout";
 import { AccountDashboardPage } from "../pages/account/AccountDashboardPage";
 import { AppointmentsPage } from "../pages/account/AppointmentsPage";
@@ -14,7 +15,14 @@ import { VisaPreApplicationDetailPage } from "../pages/account/VisaPreApplicatio
 import { VisaPreApplicationListPage } from "../pages/account/VisaPreApplicationListPage";
 import { VisaPreApplicationPage } from "../pages/account/VisaPreApplicationPage";
 import { BackofficeAppointmentsPage } from "../pages/backoffice/AppointmentsPage";
-import { BackofficeNewsPage, BackofficeFaqPage } from "../pages/backoffice/ContentPages";
+import {
+  BackofficeFaqPage,
+  BackofficeNewsPage,
+  BackofficePagesAdmin,
+  BackofficeServicesPage,
+} from "../pages/backoffice/ContentPages";
+import { BackofficeContactDetailPage, BackofficeContactsPage } from "../pages/backoffice/ContactsPage";
+import { BackofficeUserDetailPage } from "../pages/backoffice/UserDetailPage";
 import { BackofficeDashboardPage } from "../pages/backoffice/DashboardPage";
 import { BackofficeDocumentsPage } from "../pages/backoffice/DocumentsPage";
 import { BackofficeIncidentDetailPage } from "../pages/backoffice/IncidentDetailPage";
@@ -58,10 +66,15 @@ export function AppRouter() {
  <Route path="rendez-vous" element={<BackofficeAppointmentsPage />} />
  <Route path="incidents" element={<BackofficeIncidentsPage />} />
  <Route path="incidents/:reference" element={<BackofficeIncidentDetailPage />} />
- <Route path="usagers" element={<BackofficeUsersPage />} />
- <Route path="actualites" element={<BackofficeNewsPage />} />
- <Route path="faq" element={<BackofficeFaqPage />} />
- <Route path="documents" element={<BackofficeDocumentsPage />} />
+      <Route path="usagers" element={<BackofficeUsersPage />} />
+      <Route path="usagers/:id" element={<BackofficeUserDetailPage />} />
+      <Route path="contacts" element={<BackofficeContactsPage />} />
+      <Route path="contacts/:id" element={<BackofficeContactDetailPage />} />
+      <Route path="actualites" element={<BackofficeNewsPage />} />
+      <Route path="faq" element={<BackofficeFaqPage />} />
+      <Route path="services" element={<BackofficeServicesPage />} />
+      <Route path="pages" element={<BackofficePagesAdmin />} />
+      <Route path="documents" element={<BackofficeDocumentsPage />} />
  <Route path="stats" element={<BackofficeStatsPage />} />
  <Route path="audit" element={<BackofficeAuditPage />} />
  <Route path="equipe" element={<BackofficeTeamPage />} />
@@ -84,18 +97,20 @@ export function AppRouter() {
  <Route path="assistance" element={<AssistancePage />} />
  <Route path="faq" element={<FaqPage />} />
  <Route path="contact" element={<ContactPage />} />
- <Route path="compte" element={<AccountDashboardPage />} />
  <Route path="compte/inscription" element={<RegisterPage />} />
  <Route path="compte/connexion" element={<LoginPage />} />
- <Route path="compte/profil" element={<ProfilePage />} />
- <Route path="compte/visas" element={<VisaPreApplicationListPage />} />
- <Route path="compte/visas/nouvelle" element={<VisaPreApplicationPage />} />
- <Route path="compte/visas/:reference" element={<VisaPreApplicationDetailPage />} />
- <Route path="compte/dossiers" element={<CasesPage />} />
- <Route path="compte/passeport" element={<PassportRequestPage />} />
- <Route path="compte/rendez-vous" element={<AppointmentsPage />} />
- <Route path="compte/notifications" element={<NotificationsPage />} />
- <Route path="compte/historique" element={<HistoryPage />} />
+ <Route path="compte" element={<AccountLayout />}>
+ <Route index element={<AccountDashboardPage />} />
+ <Route path="profil" element={<ProfilePage />} />
+ <Route path="visas" element={<VisaPreApplicationListPage />} />
+ <Route path="visas/nouvelle" element={<VisaPreApplicationPage />} />
+ <Route path="visas/:reference" element={<VisaPreApplicationDetailPage />} />
+ <Route path="dossiers" element={<CasesPage />} />
+ <Route path="passeport" element={<PassportRequestPage />} />
+ <Route path="rendez-vous" element={<AppointmentsPage />} />
+ <Route path="notifications" element={<NotificationsPage />} />
+ <Route path="historique" element={<HistoryPage />} />
+ </Route>
  <Route path="*" element={<NotFoundPage />} />
  </Route>
  </Routes>

@@ -11,7 +11,7 @@ from datetime import datetime, timezone as dt_timezone
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from apps.public_content.models import ConsularService, FaqItem, NewsArticle, VisaCategory
+from apps.public_content.models import ConsularService, EditorialPage, FaqItem, NewsArticle, VisaCategory
 
 
 def _dt(year: int, month: int, day: int) -> datetime:
@@ -26,9 +26,13 @@ class Command(BaseCommand):
         self._seed_faq()
         self._seed_services()
         self._seed_visas()
+        self._seed_pages()
         self.stdout.write(self.style.SUCCESS("Contenus publics provisoires chargés."))
 
     def _seed_news(self) -> None:
+        if NewsArticle.objects.exists():
+            NewsArticle.objects.filter(slug="bienvenue-portail-numerique").update(is_published=False)
+            return
         # Actualités basées sur des faits publics (ANAPI/KOTRA, coopération, bourses).
         articles = [
             {
@@ -157,7 +161,7 @@ class Command(BaseCommand):
             },
         ]
         for art in articles:
-            NewsArticle.objects.update_or_create(
+            NewsArticle.objects.get_or_create(
                 slug=art["slug"],
                 defaults={
                     "category": art["category"],
@@ -179,6 +183,8 @@ class Command(BaseCommand):
         NewsArticle.objects.filter(slug="bienvenue-portail-numerique").update(is_published=False)
 
     def _seed_faq(self) -> None:
+        if FaqItem.objects.exists():
+            return
         items = [
             (
                 "visa",
@@ -203,7 +209,7 @@ class Command(BaseCommand):
             ),
         ]
         for i, (cat, qfr, qen, qko, afr) in enumerate(items):
-            FaqItem.objects.update_or_create(
+            FaqItem.objects.get_or_create(
                 question_fr=qfr,
                 defaults={
                     "category": cat,
@@ -219,6 +225,8 @@ class Command(BaseCommand):
             )
 
     def _seed_services(self) -> None:
+        if ConsularService.objects.exists():
+            return
         # Sources : pages services Ambassade RDC Séoul (passeport, carte consulaire, autres).
         services = [
             {
@@ -360,7 +368,7 @@ class Command(BaseCommand):
             },
         ]
         for svc in services:
-            ConsularService.objects.update_or_create(
+            ConsularService.objects.get_or_create(
                 slug=svc["slug"],
                 defaults={
                     "sort_order": svc["sort_order"],
@@ -385,6 +393,8 @@ class Command(BaseCommand):
             )
 
     def _seed_visas(self) -> None:
+        if VisaCategory.objects.exists():
+            return
         # Tarifs publiés sur le site de l'Ambassade RDC à Séoul (congokoreaembassy.com).
         # e-Visa DGM : evisa.gouv.cd (frais dossier 50 USD + visa).
         VisaCategory.objects.filter(
@@ -523,5 +533,46 @@ class Command(BaseCommand):
                     "documents_fr": visa["documents_fr"],
                     "tariff_note_fr": visa["tariff_note_fr"],
                     "validity_note_fr": visa["validity_note_fr"],
+                },
+            )
+
+    def _seed_pages(self) -> None:
+        pages = [
+            {
+                "slug": "tourism",
+                "title_fr": "Visiter la RDC",
+                "title_en": "Visit the DRC",
+                "title_ko": "콩고민주공화국 여행",
+                "intro_fr": "Informations issues de sources publiques officielles pour découvrir le patrimoine et préparer un séjour.",
+                "intro_en": "Information from official public sources to discover heritage and prepare a stay.",
+                "intro_ko": "공식 공개 자료를 바탕으로 유산을 소개하고 체류를 준비합니다.",
+            },
+            {
+                "slug": "invest",
+                "title_fr": "Investir en RDC",
+                "title_en": "Invest in the DRC",
+                "title_ko": "콩고민주공화국 투자",
+                "intro_fr": "Orientation institutionnelle pour les partenaires et investisseurs. L'agrément relève de l'ANAPI.",
+                "intro_en": "Institutional guidance for partners and investors. Project approval is handled by ANAPI.",
+                "intro_ko": "파트너와 투자자를 위한 제도 안내입니다. 사업 승인은 ANAPI 소관입니다.",
+            },
+            {
+                "slug": "scholarships",
+                "title_fr": "Bourses d'études",
+                "title_en": "Scholarships",
+                "title_ko": "장학금",
+                "intro_fr": "Synthèse des programmes GKS et KOICA CIAT. Seul le site officiel fait foi.",
+                "intro_en": "Summary of GKS and KOICA CIAT programmes. Official websites prevail.",
+                "intro_ko": "GKS 및 KOICA CIAT 프로그램 요약. 공식 사이트가 기준입니다.",
+            },
+        ]
+        for page in pages:
+            EditorialPage.objects.get_or_create(
+                slug=page["slug"],
+                defaults={
+                    **page,
+                    "payload": {},
+                    "is_published": True,
+                    "is_provisional": True,
                 },
             )

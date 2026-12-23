@@ -4,7 +4,9 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { boPost } from "../../shared/api/backofficeClient";
 import { useStaffAuth } from "../../shared/auth/StaffAuthContext";
 import type { StaffUser } from "../../shared/auth/staffStorage";
+import { useTranslation } from "react-i18next";
 import { fieldClass } from "./ui";
+import { setLocale } from "../../shared/i18n";
 
 type LoginResponse = { token: string; user: StaffUser };
 
@@ -19,6 +21,7 @@ function Spinner({ className = "" }: { className?: string }) {
 }
 
 export function StaffLoginPage() {
+ const { t, i18n } = useTranslation();
  const { login, isStaffAuthenticated } = useStaffAuth();
  const navigate = useNavigate();
  const [booting, setBooting] = useState(true);
@@ -45,7 +48,7 @@ export function StaffLoginPage() {
  login(data.token, data.user);
  navigate("/backoffice", { replace: true });
  } catch (err) {
- setError(err instanceof Error ? err.message : "Erreur de connexion");
+ setError(err instanceof Error ? err.message : t("bo.error"));
  } finally {
  setLoading(false);
  }
@@ -59,7 +62,7 @@ export function StaffLoginPage() {
  className="h-9 w-9 border-2 border-navy border-t-transparent"
  style={{ animation: "bo-spin 0.7s linear infinite" }}
  role="status"
- aria-label="Chargement"
+ aria-label={t("bo.loading")}
  />
  </div>
  );
@@ -74,20 +77,32 @@ export function StaffLoginPage() {
  className="h-8 w-8 border-2 border-navy border-t-transparent"
  style={{ animation: "bo-spin 0.7s linear infinite" }}
  role="status"
- aria-label="Connexion"
+ aria-label={t("bo.loggingIn")}
  />
  </div>
  ) : null}
  <div className="flex flex-col items-center text-center">
  <img src="/embleme-rdc.png" alt="Emblème RDC" className="h-16 w-auto object-contain" />
-          <h1 className="mt-4 text-xl font-extrabold text-navy">Back office</h1>
+          <h1 className="mt-4 text-xl font-extrabold text-navy">{t("bo.loginTitle")}</h1>
+          <div className="mt-3 flex gap-2" role="group" aria-label="Language">
+            {(["fr", "en", "ko"] as const).map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => setLocale(lng)}
+                className={`text-[11px] font-bold uppercase ${i18n.language.startsWith(lng) ? "text-navy" : "text-muted"}`}
+              >
+                {lng}
+              </button>
+            ))}
+          </div>
  </div>
  <label className="mt-6 block text-sm font-semibold text-navy">
- E-mail
+ {t("bo.email")}
  <input name="email" type="email" required autoComplete="username" className={fieldClass} disabled={loading} />
  </label>
  <label className="mt-4 block text-sm font-semibold text-navy">
- Mot de passe
+ {t("bo.password")}
  <input
  name="password"
  type="password"
@@ -100,7 +115,7 @@ export function StaffLoginPage() {
  {error ? <p className="mt-3 text-sm text-rdc-red">{error}</p> : null}
  <button type="submit" disabled={loading} className="btn-navy mt-5 inline-flex w-full items-center justify-center gap-2 disabled:opacity-60">
  {loading ? <Spinner className="text-white" /> : null}
- {loading ? "Connexion…" : "Se connecter"}
+ {loading ? t("bo.loggingIn") : t("bo.login")}
  </button>
  </form>
  </div>

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Mail } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { boGet, boPatch } from "../../shared/api/backofficeClient";
 import { useStaffAuth } from "../../shared/auth/StaffAuthContext";
-import { PageHeader, Panel, StatusBadge, fieldClass, formatDate } from "./ui";
+import { PageHeader, Panel, StatusBadge, StatusOptions, fieldClass, formatDate } from "./ui";
 
 type Appt = {
   reference: string;
@@ -16,7 +17,6 @@ type Appt = {
   created_at?: string | null;
 };
 
-const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 function toIsoDate(d: Date): string {
   const y = d.getFullYear();
@@ -47,11 +47,13 @@ function buildMonthCells(month: Date): (Date | null)[] {
   return cells;
 }
 
-function monthLabel(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+function monthLabel(d: Date, locale: string): string {
+  const tag = locale.startsWith("ko") ? "ko-KR" : locale.startsWith("en") ? "en-GB" : "fr-FR";
+  return d.toLocaleDateString(tag, { month: "long", year: "numeric" });
 }
 
 export function BackofficeAppointmentsPage() {
+  const { t, i18n } = useTranslation();
   const { token } = useStaffAuth();
   const [items, setItems] = useState<Appt[]>([]);
   const [error, setError] = useState("");
@@ -63,7 +65,7 @@ export function BackofficeAppointmentsPage() {
     if (!token) return;
     boGet<Appt[]>("/appointments/", token)
       .then(setItems)
-      .catch((err) => setError(err instanceof Error ? err.message : "Erreur"));
+      .catch((err) => setError(err instanceof Error ? err.message : t("bo.error")));
   }
 
   useEffect(() => {
@@ -99,34 +101,36 @@ export function BackofficeAppointmentsPage() {
       await boPatch(`/appointments/${reference}/`, token, { status });
       reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur");
+      setError(err instanceof Error ? err.message : t("bo.error"));
     }
   }
+
+  const weekdays = t("bo.appointments.weekdays", { returnObjects: true }) as string[];
 
   return (
     <div>
       <PageHeader
-        title="Rendez-vous"
-        subtitle="Filtrez par date sur le calendrier, puis confirmez ou annulez."
+        title={t("bo.appointments.title")}
+        subtitle={t("bo.appointments.subtitle")}
       />
       {error ? <p className="mb-3 text-sm text-rdc-red">{error}</p> : null}
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <Panel className="xl:col-span-2" title="Calendrier">
+        <Panel className="xl:col-span-2" title={t("bo.appointments.calendar")}>
           <div className="mb-4 flex items-center justify-between gap-2">
             <button
               type="button"
               className="border border-line px-2 py-1.5 text-navy"
-              aria-label="Mois précédent"
+              aria-label={t("bo.appointments.prevMonth")}
               onClick={() => setMonth((m) => addMonths(m, -1))}
             >
               <ChevronLeft size={16} />
             </button>
-            <p className="text-sm font-bold capitalize text-navy">{monthLabel(month)}</p>
+            <p className="text-sm font-bold capitalize text-navy">{monthLabel(month, i18n.language)}</p>
             <button
               type="button"
               className="border border-line px-2 py-1.5 text-navy"
-              aria-label="Mois suivant"
+              aria-label={t("bo.appointments.nextMonth")}
               onClick={() => setMonth((m) => addMonths(m, 1))}
             >
               <ChevronRight size={16} />
@@ -134,7 +138,7 @@ export function BackofficeAppointmentsPage() {
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wide text-muted">
-            {WEEKDAYS.map((d) => (
+            {weekdays.map((d) => (
               <div key={d} className="py-1">
                 {d}
               </div>
@@ -166,7 +170,7 @@ export function BackofficeAppointmentsPage() {
                   </span>
                   {count > 0 ? (
                     <span className={`mt-1 block text-[10px] font-semibold ${selected ? "text-gold" : "text-navy"}`}>
-                      {count} RDV
+                      {count} {t("bo.appointments.rdv")}
                     </span>
                   ) : null}
                 </button>
@@ -180,14 +184,14 @@ export function BackofficeAppointmentsPage() {
               className="border border-line px-3 py-1.5 text-xs font-bold uppercase text-navy"
               onClick={() => setSelectedDate(null)}
             >
-              Toutes les dates
+              {t("bo.appointments.allDates")}
             </button>
             {selectedDate ? (
               <span className="text-xs text-muted">
-                Filtre : <strong className="text-navy">{selectedDate}</strong>
+                {t("bo.appointments.filter")} : <strong className="text-navy">{selectedDate}</strong>
               </span>
             ) : (
-              <span className="text-xs text-muted">Cliquez une date pour filtrer.</span>
+              <span className="text-xs text-muted">{t("bo.appointments.filterHint")}</span>
             )}
           </div>
         </Panel>
@@ -200,11 +204,8 @@ export function BackofficeAppointmentsPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className={fieldClass + " mt-0 w-auto"}
               >
-                <option value="">Tous les statuts</option>
-                <option value="requested">Demandé</option>
-                <option value="confirmed">Confirmé</option>
-                <option value="cancelled">Annulé</option>
-                <option value="completed">Honoré</option>
+                <option value="">{t("bo.allStatuses")}</option>
+                <StatusOptions statuses={["requested", "confirmed", "cancelled", "completed"]} />
               </select>
             </div>
           </Panel>
@@ -212,20 +213,20 @@ export function BackofficeAppointmentsPage() {
           <Panel
             title={
               selectedDate
-                ? `${filtered.length} rendez-vous le ${selectedDate}`
-                : `${filtered.length} rendez-vous`
+                ? t("bo.appointments.countOn", { count: filtered.length, date: selectedDate })
+                : t("bo.appointments.count", { count: filtered.length })
             }
           >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-[11px] uppercase tracking-wide text-muted">
-                    <th className="pb-2 font-bold">Référence</th>
-                    <th className="pb-2 font-bold">Service</th>
-                    <th className="pb-2 font-bold">Usager</th>
-                    <th className="pb-2 font-bold">Créneau</th>
-                    <th className="pb-2 font-bold">Statut</th>
-                    <th className="pb-2 font-bold">Actions</th>
+                    <th className="pb-2 font-bold">{t("bo.col.reference")}</th>
+                    <th className="pb-2 font-bold">{t("bo.col.service")}</th>
+                    <th className="pb-2 font-bold">{t("bo.col.user")}</th>
+                    <th className="pb-2 font-bold">{t("bo.col.slot")}</th>
+                    <th className="pb-2 font-bold">{t("bo.col.status")}</th>
+                    <th className="pb-2 font-bold">{t("bo.col.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -261,21 +262,21 @@ export function BackofficeAppointmentsPage() {
                             className="text-xs font-bold uppercase text-navy underline"
                             onClick={() => void setStatus(a.reference, "confirmed")}
                           >
-                            Confirmer
+                            {t("bo.appointments.confirm")}
                           </button>
                           <button
                             type="button"
                             className="text-xs font-bold uppercase text-rdc-red underline"
                             onClick={() => void setStatus(a.reference, "cancelled")}
                           >
-                            Annuler
+                            {t("bo.cancel")}
                           </button>
                           {a.email ? (
                             <a
                               href={`mailto:${a.email}?subject=Confirmation RDV ${a.reference}&body=Concernant votre rendez-vous ${a.reference} prévu le ${a.preferred_date} (${a.preferred_slot}).`}
                               className="text-xs font-bold uppercase text-muted underline"
                             >
-                              Mail
+                              {t("bo.appointments.mail")}
                             </a>
                           ) : null}
                         </div>
@@ -285,7 +286,7 @@ export function BackofficeAppointmentsPage() {
                 </tbody>
               </table>
               {filtered.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted">Aucun rendez-vous pour ce filtre.</p>
+                <p className="py-6 text-center text-sm text-muted">{t("bo.appointments.empty")}</p>
               ) : null}
             </div>
           </Panel>

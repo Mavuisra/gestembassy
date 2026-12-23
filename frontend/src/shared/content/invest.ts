@@ -6,15 +6,50 @@
  * L'Ambassade oriente ; les procédures d'agrément relèvent de l'ANAPI / autorités compétentes.
  */
 
+export type InvestLocale = "fr" | "en" | "ko";
+
+export function investText(
+ locale: InvestLocale,
+ fr: string,
+ en: string,
+ ko: string,
+): string {
+ if (locale === "ko") return ko;
+ if (locale === "en") return en;
+ return fr;
+}
+
 export const INVEST_LINKS = {
  anapi: "https://anapi.cd/",
  anapiPotentialites: "https://anapi.cd/potentialites",
  evisa: "https://evisa.gouv.cd/",
 } as const;
 
+export const INVEST_HERO = [
+ {
+ image: "/images/invest/kinshasa-skyline.jpg",
+ credit: "Irene2005 — Wikimedia Commons (CC BY 2.0)",
+ altFr: "Vue de Kinshasa, avec le fleuve Congo en arrière-plan.",
+ altEn: "View of Kinshasa, with the Congo River in the background.",
+ altKo: "콩고 강을 배경으로 한 킨샤사 전경.",
+ },
+ {
+ image: "/images/invest/kinshasa-boulevard.jpg",
+ credit: "MONUSCO/Myriam Asmani — Wikimedia Commons (CC BY-SA 2.0)",
+ altFr: "Boulevard du 30 juin, axe du centre d'affaires de Kinshasa.",
+ altEn: "Boulevard du 30 juin, the main business avenue in Kinshasa.",
+ altKo: "킨샤사 비즈니스 거리인 6월 30일 대로.",
+ },
+] as const;
+
 export const INVEST_SECTORS = [
  {
  key: "mining",
+ image: "/images/invest/copper-bags.jpg",
+ credit: "Pascalmmp — Wikimedia Commons (CC BY-SA 4.0)",
+ altFr: "Sacs de concentré de cuivre sur un site minier du Haut-Katanga.",
+ altEn: "Bags of copper concentrate at a mining site in Haut-Katanga.",
+ altKo: "오트카탕가 광산 현장의 구리 정광 포대.",
  titleFr: "Mines et minerais critiques",
  titleEn: "Mining and critical minerals",
  titleKo: "광업·핵심 광물",
@@ -27,6 +62,11 @@ export const INVEST_SECTORS = [
  },
  {
  key: "energy",
+ image: "/images/invest/inga.jpg",
+ credit: "Radio Okapi — Wikimedia Commons (CC BY 2.0)",
+ altFr: "Barrage hydroélectrique d'Inga sur le fleuve Congo.",
+ altEn: "Inga hydropower dam on the Congo River.",
+ altKo: "콩고 강의 잉가 수력 댐.",
  titleFr: "Énergie et électrification",
  titleEn: "Energy and electrification",
  titleKo: "에너지·전력화",
@@ -39,6 +79,11 @@ export const INVEST_SECTORS = [
  },
  {
  key: "infra",
+ image: "/images/invest/matadi-bridge.jpg",
+ credit: "3nigma — Wikimedia Commons (CC BY-SA 3.0)",
+ altFr: "Pont Maréchal, pont suspendu au-dessus du fleuve Congo à Matadi.",
+ altEn: "Matadi Bridge, a suspension bridge over the Congo River.",
+ altKo: "마타디에서 콩고 강을 가로지르는 현수교.",
  titleFr: "Infrastructures et BTP",
  titleEn: "Infrastructure and construction",
  titleKo: "인프라·건설",
@@ -51,6 +96,11 @@ export const INVEST_SECTORS = [
  },
  {
  key: "agriculture",
+ image: "/images/invest/agriculture.jpg",
+ credit: "MONUSCO / Abel Kavanagh — Wikimedia Commons (CC BY-SA 2.0)",
+ altFr: "Mosaïque de champs agricoles dans le Nord-Kivu.",
+ altEn: "Patchwork of agricultural fields in North Kivu.",
+ altKo: "북키부의 농경지 풍경.",
  titleFr: "Agriculture et agro-industrie",
  titleEn: "Agriculture and agribusiness",
  titleKo: "농업·농식품",
@@ -63,6 +113,11 @@ export const INVEST_SECTORS = [
  },
  {
  key: "tech",
+ image: "/images/invest/kinshasa-skyline.jpg",
+ credit: "Irene2005 — Wikimedia Commons (CC BY 2.0)",
+ altFr: "Skyline de Kinshasa, centre des services urbains.",
+ altEn: "Kinshasa skyline, hub of urban services.",
+ altKo: "도시 서비스의 중심인 킨샤사 스카이라인.",
  titleFr: "Numérique et services",
  titleEn: "Digital and services",
  titleKo: "디지털·서비스",
@@ -75,6 +130,11 @@ export const INVEST_SECTORS = [
  },
  {
  key: "tourism",
+ image: "/images/invest/virunga.jpg",
+ credit: "Wikimedia Commons — Virunga National Park Landscape",
+ altFr: "Volcan du parc national des Virunga au coucher du soleil.",
+ altEn: "Virunga National Park volcano at sunset.",
+ altKo: "해질녘 비룽가 국립공원 화산.",
  titleFr: "Tourisme et industries culturelles",
  titleEn: "Tourism and cultural industries",
  titleKo: "관광·문화산업",
@@ -86,6 +146,115 @@ export const INVEST_SECTORS = [
  "관광 개발, 호텔, 문화산업(출판·영화·영상)은 ANAPI 적격 분야에 포함됩니다.",
  },
 ] as const;
+
+export const INVEST_PLACES = [
+ {
+ key: "malachite",
+ image: "/images/invest/malachite.jpg",
+ credit: "Didier Descouens — Wikimedia Commons (CC BY-SA 3.0)",
+ placeFr: "Katanga",
+ placeEn: "Katanga",
+ placeKo: "카탕가",
+ titleFr: "Malachite de Kolwezi",
+ titleEn: "Kolwezi malachite",
+ titleKo: "콜웨지 공작석",
+ bodyFr: "Minerai emblématique de la ceinture cuprifère du Katanga.",
+ bodyEn: "An emblematic ore of the Katanga copper belt.",
+ bodyKo: "카탕가 구리 벨트의 대표적인 광물.",
+ },
+ {
+ key: "copper",
+ image: "/images/invest/copper-bags.jpg",
+ credit: "Pascalmmp — Wikimedia Commons (CC BY-SA 4.0)",
+ placeFr: "Haut-Katanga",
+ placeEn: "Haut-Katanga",
+ placeKo: "오트카탕가",
+ titleFr: "Concentré de cuivre",
+ titleEn: "Copper concentrate",
+ titleKo: "구리 정광",
+ bodyFr: "Sacs de concentré de cuivre sur un site d'exploitation minière.",
+ bodyEn: "Bags of copper concentrate at a mining site.",
+ bodyKo: "광산 현장의 구리 정광 포대.",
+ },
+ {
+ key: "inga",
+ image: "/images/invest/inga.jpg",
+ credit: "Radio Okapi — Wikimedia Commons (CC BY 2.0)",
+ placeFr: "Kongo-Central",
+ placeEn: "Kongo-Central",
+ placeKo: "콩고상트랄",
+ titleFr: "Barrage d'Inga",
+ titleEn: "Inga Dam",
+ titleKo: "잉가 댐",
+ bodyFr: "Principal complexe hydroélectrique du fleuve Congo, près de Matadi.",
+ bodyEn: "The main hydropower complex on the Congo River, near Matadi.",
+ bodyKo: "마타디 인근 콩고 강의 주요 수력 발전 단지.",
+ },
+ {
+ key: "matadi",
+ image: "/images/invest/matadi-bridge.jpg",
+ credit: "3nigma — Wikimedia Commons (CC BY-SA 3.0)",
+ placeFr: "Matadi",
+ placeEn: "Matadi",
+ placeKo: "마타디",
+ titleFr: "Pont Maréchal",
+ titleEn: "Matadi Bridge",
+ titleKo: "마타디 다리",
+ bodyFr: "Pont rail-route suspendu au-dessus du fleuve Congo, porte du port de Matadi.",
+ bodyEn: "A road-rail suspension bridge over the Congo River at the port of Matadi.",
+ bodyKo: "마타디 항구의 콩고 강을 가로지르는 철도·도로 현수교.",
+ },
+ {
+ key: "cassava",
+ image: "/images/invest/cassava.jpg",
+ credit: "MONUSCO / Abel Kavanagh — Wikimedia Commons (CC BY-SA 2.0)",
+ placeFr: "Goma, Nord-Kivu",
+ placeEn: "Goma, North Kivu",
+ placeKo: "고마, 북키부",
+ titleFr: "Culture du manioc",
+ titleEn: "Cassava cultivation",
+ titleKo: "카사바 재배",
+ bodyFr: "Champ de manioc sur les hauteurs du lac Vert, agriculture des hautes terres.",
+ bodyEn: "A cassava field on the highlands of Lake Vert, highland agriculture.",
+ bodyKo: "베르 호수 고원의 카사바 밭.",
+ },
+ {
+ key: "kinshasa",
+ image: "/images/invest/kinshasa-skyline.jpg",
+ credit: "Irene2005 — Wikimedia Commons (CC BY 2.0)",
+ placeFr: "Kinshasa",
+ placeEn: "Kinshasa",
+ placeKo: "킨샤사",
+ titleFr: "Capitale économique",
+ titleEn: "Economic capital",
+ titleKo: "경제 수도",
+ bodyFr: "Kinshasa, centre des services, de la finance et des partenariats internationaux.",
+ bodyEn: "Kinshasa, hub for services, finance and international partnerships.",
+ bodyKo: "서비스·금융·국제 파트너십의 중심지 킨샤사.",
+ },
+ {
+ key: "goma",
+ image: "/images/invest/goma-quarry.jpg",
+ credit: "MONUSCO / Abel Kavanagh — Wikimedia Commons (CC BY-SA 2.0)",
+ placeFr: "Goma, Nord-Kivu",
+ placeEn: "Goma, North Kivu",
+ placeKo: "고마, 북키부",
+ titleFr: "Carrière près de Goma",
+ titleEn: "Quarry near Goma",
+ titleKo: "고마 인근 채석장",
+ bodyFr: "Exploitation de matériaux de construction, utile aux infrastructures et au BTP.",
+ bodyEn: "Extraction of construction materials, relevant to infrastructure and building works.",
+ bodyKo: "인프라·건설에 쓰이는 건축 자재 채취.",
+ },
+] as const;
+
+export const INVEST_KOREA_IMAGE = {
+ image: "/images/invest/kinshasa-boulevard.jpg",
+ credit: "MONUSCO/Myriam Asmani — Wikimedia Commons (CC BY-SA 2.0)",
+ altFr: "Boulevard du 30 juin à Kinshasa, axe du centre d'affaires.",
+ altEn: "Boulevard du 30 juin in Kinshasa, the main business avenue.",
+ altKo: "킨샤사 비즈니스 거리인 6월 30일 대로.",
+} as const;
 
 export const INVEST_INCENTIVES = {
  fr: {

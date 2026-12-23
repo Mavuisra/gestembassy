@@ -113,7 +113,7 @@ class DashboardView(APIView):
 
     @extend_schema(tags=["Back-office — Dashboard"], summary="Indicateurs")
     def get(self, request):
-        return ok(services.dashboard_stats())
+        return ok(services.dashboard_stats(request.user))
 
 
 class StatsView(APIView):
@@ -541,41 +541,66 @@ class StaffTeamView(APIView):
     permission_classes = [IsBackofficeUser, HasStaffRole]
     allowed_roles = {"admin"}
 
-    @extend_schema(tags=["Back-office — Équipe"], summary="Lister / mettre à jour les agents")
+    @extend_schema(tags=["Back-office — Équipe"], summary="Lister / créer / mettre à jour les agents")
     def get(self, request):
+        from interfaces.api.backoffice.cms import serialize_staff
+
         qs = StaffProfile.objects.select_related("user").order_by("role", "id")
-        return ok(
-            [
-                {
-                    "user_id": p.user_id,
-                    "email": p.user.email or p.user.username,
-                    "display_name": p.display_name,
-                    "role": p.role,
-                    "is_active": p.user.is_active,
-                }
-                for p in qs
-            ]
-        )
+        return ok([serialize_staff(p) for p in qs])
+
+    def post(self, request):
+        from interfaces.api.backoffice import cms
+
+        try:
+            profile = cms.create_staff(
+                email=str(request.data.get("email", "")),
+                display_name=str(request.data.get("display_name", "")),
+                role=str(request.data.get("role", "")),
+                password=str(request.data.get("password", "")),
+                actor=request.user,
+                ip=_ip(request),
+            )
+        except ValueError as exc:
+            return fail(str(exc), code="validation_error")
+        return ok(cms.serialize_staff(profile), status_code=201)
 
     def patch(self, request):
+        from interfaces.api.backoffice import cms
+
         user_id = request.data.get("user_id")
-        role = request.data.get("role")
-        if role not in dict(StaffProfile.Role.choices):
-            return fail("Rôle invalide.")
+        if user_id is None:
+            return fail("user_id requis.")
         try:
-            profile = StaffProfile.objects.get(user_id=user_id)
-        except StaffProfile.DoesNotExist:
+            profile = cms.update_staff(
+                user_id=user_id,
+                role=request.data.get("role"),
+                is_active=request.data.get("is_active") if "is_active" in request.data else None,
+                actor=request.user,
+                ip=_ip(request),
+            )
+        except LookupError:
             return fail("Agent introuvable.", status_code=404)
-        before = profile.role
-        profile.role = role
-        profile.save(update_fields=["role", "updated_at"])
-        services.record_audit(
-            actor=request.user,
-            action="staff_role_change",
-            entity_type="staff",
-            entity_ref=str(user_id),
-            before={"role": before},
-            after={"role": role},
-            ip=_ip(request),
-        )
-        return ok({"user_id": user_id, "role": role})
+        except ValueError as exc:
+            return fail(str(exc), code="validation_error")
+        return ok(cms.serialize_staff(profile))
+
+
+class StaffResetPasswordView(APIView):
+    permission_classes = [IsBackofficeUser, HasStaffRole]
+    allowed_roles = {"admin"}
+
+    def post(self, request, user_id: int):
+        from interfaces.api.backoffice import cms
+
+        try:
+            cms.reset_staff_password(
+                user_id=user_id,
+                password=str(request.data.get("password", "")),
+                actor=request.user,
+                ip=_ip(request),
+            )
+        except LookupError:
+            return fail("Agent introuvable.", status_code=404)
+        except ValueError as exc:
+            return fail(str(exc), code="validation_error")
+        return ok({"user_id": user_id, "reset": True})

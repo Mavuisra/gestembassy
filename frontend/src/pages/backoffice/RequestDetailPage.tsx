@@ -2,15 +2,17 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, Mail, Send } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { boDocumentUrl, boGet, boPatch, boPost } from "../../shared/api/backofficeClient";
 import { useStaffAuth } from "../../shared/auth/StaffAuthContext";
 import {
  PageHeader,
  Panel,
  StatusBadge,
- TYPE_LABELS,
+ StatusOptions,
  fieldClass,
  formatDate,
+ typeLabel,
 } from "./ui";
 
 type TimelineItem = {
@@ -48,6 +50,7 @@ type Detail = {
 const STATUSES = ["submitted", "under_review", "needs_info", "accepted", "rejected"];
 
 export function BackofficeRequestDetailPage() {
+ const { t } = useTranslation();
  const { caseType = "", reference = "" } = useParams();
  const { token } = useStaffAuth();
  const [item, setItem] = useState<Detail | null>(null);
@@ -70,7 +73,7 @@ export function BackofficeRequestDetailPage() {
  setSubject(`Votre dossier ${data.reference}`);
  }
  })
- .catch((err) => setError(err instanceof Error ? err.message : "Erreur"));
+ .catch((err) => setError(err instanceof Error ? err.message : t("bo.error")));
  }
 
  useEffect(() => {
@@ -88,11 +91,11 @@ export function BackofficeRequestDetailPage() {
  note,
  });
  setItem(updated);
- setMessage("Statut mis à jour.");
+ setMessage(t("bo.dashboard.action.status_change"));
  setNote("");
  reload();
  } catch (err) {
- setError(err instanceof Error ? err.message : "Erreur");
+ setError(err instanceof Error ? err.message : t("bo.error"));
  }
  }
 
@@ -118,12 +121,12 @@ export function BackofficeRequestDetailPage() {
  token,
  );
  setItem(result.request);
- setMessage(`E-mail envoyé à ${result.to}.`);
+ setMessage(`${t("bo.dashboard.action.staff_email")} : ${result.to}.`);
  setBody("");
  setAlsoStatus("");
  reload();
  } catch (err) {
- setError(err instanceof Error ? err.message : "Erreur");
+ setError(err instanceof Error ? err.message : t("bo.error"));
  } finally {
  setSending(false);
  }
@@ -133,7 +136,7 @@ export function BackofficeRequestDetailPage() {
  if (!token) return;
  fetch(boDocumentUrl(doc.id), { headers: { Authorization: `Token ${token}` } })
  .then((r) => {
- if (!r.ok) throw new Error("Téléchargement impossible.");
+ if (!r.ok) throw new Error(t("bo.documents.downloadError"));
  return r.blob();
  })
  .then((blob) => {
@@ -144,7 +147,7 @@ export function BackofficeRequestDetailPage() {
  a.click();
  URL.revokeObjectURL(url);
  })
- .catch(() => setError("Téléchargement impossible."));
+ .catch(() => setError(t("bo.documents.downloadError")));
  }
 
  const fullName = [item?.nom, item?.post_nom, item?.prenom].filter(Boolean).join(" ");
@@ -153,7 +156,7 @@ export function BackofficeRequestDetailPage() {
  <div>
  <p className="text-sm">
  <Link to="/backoffice/demandes" className="font-semibold text-navy underline">
- ← File des demandes
+ ← {t("bo.requests.back")}
  </Link>
  </p>
 
@@ -161,8 +164,8 @@ export function BackofficeRequestDetailPage() {
  title={reference}
  subtitle={
  item
- ? `${TYPE_LABELS[item.case_type] ?? item.case_type} · ${item.title || item.visa_type || item.request_kind || item.document_type || ""}`
- : "Chargement du dossier…"
+ ? `${typeLabel(item.case_type)} · ${item.title || item.visa_type || item.request_kind || item.document_type || ""}`
+ : t("bo.requests.loadingCase")
  }
  actions={item ? <StatusBadge status={item.status} /> : null}
  />
@@ -173,14 +176,14 @@ export function BackofficeRequestDetailPage() {
  {item ? (
  <div className="grid gap-4 xl:grid-cols-3">
  <div className="space-y-4 xl:col-span-2">
- <Panel title="Fiche demandeur">
+ <Panel title={t("bo.requests.applicantCard")}>
  <dl className="grid gap-4 sm:grid-cols-2 text-sm">
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Identité</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.identity")}</dt>
  <dd className="mt-1 font-semibold text-navy">{fullName || "…"}</dd>
  </div>
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">E-mail</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.email")}</dt>
  <dd className="mt-1">
  <a href={`mailto:${item.email}`} className="font-semibold text-navy underline">
  {item.email}
@@ -188,28 +191,28 @@ export function BackofficeRequestDetailPage() {
  </dd>
  </div>
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Téléphone</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.phone")}</dt>
  <dd className="mt-1 text-ink">{(item.telephone as string) || "…"}</dd>
  </div>
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Créé le</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.createdAt")}</dt>
  <dd className="mt-1 text-ink">{formatDate(item.created_at)}</dd>
  </div>
  {item.nationalite ? (
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Nationalité</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.nationality")}</dt>
  <dd className="mt-1">{String(item.nationalite)}</dd>
  </div>
  ) : null}
  {item.passeport_numero ? (
  <div>
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Passeport</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.passport")}</dt>
  <dd className="mt-1">{String(item.passeport_numero)}</dd>
  </div>
  ) : null}
  {item.motif ? (
  <div className="sm:col-span-2">
- <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Motif</dt>
+ <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{t("bo.col.reason")}</dt>
  <dd className="mt-1 text-ink">{String(item.motif)}</dd>
  </div>
  ) : null}
@@ -217,7 +220,7 @@ export function BackofficeRequestDetailPage() {
  </Panel>
 
  {item.documents && item.documents.length > 0 ? (
- <Panel title="Pièces jointes">
+ <Panel title={t("bo.requests.attachments")}>
  <ul className="space-y-2">
  {item.documents.map((d) => (
  <li
@@ -234,7 +237,7 @@ export function BackofficeRequestDetailPage() {
  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-navy underline"
  >
  <Download size={14} />
- Télécharger
+ {t("bo.documents.download")}
  </button>
  </li>
  ))}
@@ -242,7 +245,7 @@ export function BackofficeRequestDetailPage() {
  </Panel>
  ) : null}
 
- <Panel title="Historique / suivi">
+ <Panel title={t("bo.requests.timeline")}>
  <ul className="space-y-3">
  {(item.timeline ?? []).map((e) => (
  <li key={String(e.id)} className="border-l-2 border-navy/30 pl-3 text-sm">
@@ -254,50 +257,45 @@ export function BackofficeRequestDetailPage() {
  </li>
  ))}
  {(item.timeline ?? []).length === 0 ? (
- <p className="text-sm text-muted">Aucun événement pour l’instant.</p>
+ <p className="text-sm text-muted">{t("bo.requests.noEvents")}</p>
  ) : null}
  </ul>
  </Panel>
  </div>
 
  <div className="space-y-4">
- <Panel title="Instruction du dossier">
+ <Panel title={t("bo.requests.instruction")}>
  <label className="block text-sm font-semibold text-navy">
- Nouveau statut
+ {t("bo.requests.newStatus")}
  <select value={status} onChange={(e) => setStatus(e.target.value)} className={fieldClass}>
- {STATUSES.map((s) => (
- <option key={s} value={s}>
- {s}
- </option>
- ))}
+ <StatusOptions statuses={STATUSES} />
  </select>
  </label>
  <label className="mt-3 block text-sm font-semibold text-navy">
- Note interne
+ {t("bo.requests.note")}
  <textarea
  value={note}
  onChange={(e) => setNote(e.target.value)}
  rows={3}
  className={fieldClass}
- placeholder="Observation visible dans l’historique usager…"
+ placeholder={t("bo.requests.notePlaceholder")}
  />
  </label>
  <button type="button" onClick={() => void onSaveStatus()} className="btn-navy mt-4 w-full">
- Enregistrer le statut
+ {t("bo.requests.saveStatus")}
  </button>
  </Panel>
 
  <Panel
- title="Répondre par e-mail"
+ title={t("bo.requests.reply")}
  action={<Mail size={16} className="text-navy" />}
  >
  <form onSubmit={onReply} className="space-y-3" noValidate>
  <p className="text-xs text-muted">
- Envoi direct à <strong className="text-navy">{item.email}</strong> (console en local / SMTP
- configuré en prod).
+ {t("bo.requests.replyHint")} <strong className="text-navy">{item.email}</strong>
  </p>
  <label className="block text-sm font-semibold text-navy">
- Objet
+ {t("bo.col.subject")}
  <input
  value={subject}
  onChange={(e) => setSubject(e.target.value)}
@@ -306,28 +304,25 @@ export function BackofficeRequestDetailPage() {
  />
  </label>
  <label className="block text-sm font-semibold text-navy">
- Message
+ {t("bo.requests.message")}
  <textarea
  value={body}
  onChange={(e) => setBody(e.target.value)}
  required
  rows={7}
  className={fieldClass}
- placeholder="Rédigez le message officiel…"
+ placeholder={t("bo.requests.messagePlaceholder")}
  />
  </label>
  <label className="block text-sm font-semibold text-navy">
- Après envoi, passer le statut à
+ {t("bo.requests.afterSend")}
  <select
  value={alsoStatus}
  onChange={(e) => setAlsoStatus(e.target.value)}
  className={fieldClass}
  >
- <option value="">Ne pas changer</option>
- <option value="under_review">En examen</option>
- <option value="needs_info">Complément demandé</option>
- <option value="accepted">Accepté</option>
- <option value="rejected">Refusé</option>
+ <option value="">{t("bo.requests.keepStatus")}</option>
+ <StatusOptions statuses={["under_review", "needs_info", "accepted", "rejected"]} />
  </select>
  </label>
  <button
@@ -336,14 +331,14 @@ export function BackofficeRequestDetailPage() {
  className="inline-flex w-full items-center justify-center gap-2 bg-navy px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"
  >
  <Send size={15} />
- {sending ? "Envoi…" : "Envoyer l’e-mail"}
+ {sending ? t("bo.requests.sending") : t("bo.requests.send")}
  </button>
  </form>
  </Panel>
  </div>
  </div>
  ) : !error ? (
- <p className="text-sm text-muted">Chargement…</p>
+ <p className="text-sm text-muted">{t("bo.loading")}</p>
  ) : null}
  </div>
  );

@@ -63,3 +63,19 @@ def test_ensure_database_ready_reaffirms_admin_when_schema_ok(file_sqlite):
     assert agent.is_staff and agent.check_password("AgentChangeMe!2026")
     assert StaffProfile.objects.filter(user=admin, role=StaffProfile.Role.ADMIN).exists()
     assert StaffProfile.objects.filter(user=agent, role=StaffProfile.Role.ADMIN).exists()
+
+
+@pytest.mark.django_db
+def test_seed_staff_does_not_reset_existing_password():
+    from django.core.management import call_command
+
+    call_command("seed_staff", verbosity=0)
+    admin = User.objects.get(username="admin")
+    admin.set_password("NouveauMotDePasse!2026")
+    admin.save(update_fields=["password"])
+
+    call_command("seed_staff", verbosity=0)
+
+    admin.refresh_from_db()
+    assert admin.check_password("NouveauMotDePasse!2026")
+    assert not admin.check_password("AdminChangeMe!2026")

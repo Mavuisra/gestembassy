@@ -46,7 +46,7 @@
  "nom": "Nom",
  "postNom": "Post-nom",
  "prenom": "Prénom",
- "email": "email",
+ "email": "E-mail",
  "telephone": "Téléphone",
  "password": "Mot de passe",
  "passwordConfirm": "Confirmation du mot de passe",
@@ -67,7 +67,21 @@
  "passwordChanged": "Mot de passe mis à jour.",
  "editProfile": "Modifier mon profil",
  "backToDashboard": "Retour à mon espace",
- "formsReuseHint": "Formulaires existants (liés au compte si vous êtes connecté) :"
+ "formsReuseHint": "Ces formulaires restent disponibles et se rattachent à votre compte lorsque vous êtes connecté.",
+ "otherFormsTitle": "Autres démarches",
+ "navLabel": "Navigation de l'espace usager",
+ "nav": {
+ "homeHint": "Vue d'ensemble de votre espace.",
+ "casesHint": "Suivre l'état de vos dossiers déposés.",
+ "visasHint": "Créer ou consulter une pré-demande de visa.",
+ "passportHint": "Déposer une demande de passeport.",
+ "appointmentsHint": "Demander ou suivre un rendez-vous consulaire.",
+ "notificationsHint": "Lire les alertes liées à vos dossiers.",
+ "historyHint": "Consulter le journal de vos démarches.",
+ "profileHint": "Mettre à jour vos informations et votre mot de passe.",
+ "cardHint": "Ouvrir le formulaire d'enregistrement consulaire.",
+ "civilHint": "Ouvrir le formulaire d'état civil."
+ }
  },
  "cases": {
  "title": "Mes dossiers",
@@ -610,6 +624,9 @@
  "linkPotentialites": "Potentialités ANAPI",
  "contactCta": "Contacter l'Ambassade",
  "contactHint": "Pour une orientation ou une mise en relation.",
+ "galleryTitle": "Paysages économiques de la RDC",
+ "galleryIntro": "Aperçu illustré : minerais, hydroélectricité, pont de Matadi, agriculture et Kinshasa. Photos Wikimedia Commons.",
+ "creditsNote": "Crédits photographiques : Wikimedia Commons (licences libres, auteurs indiqués sous chaque photo).",
  "sources": "Sources : ANAPI (anapi.cd) ; Code des investissements ; Primature / AIM Congress 2025 ; protocole ANAPI KOTRA (juin 2024)."
  },
  "tourism": {
@@ -617,6 +634,10 @@
  "title": "Visiter la RDC",
  "intro": "Informations issues de sources publiques officielles (ONT, ICCN, UNESCO, DGM e-visa, ANAPI) pour découvrir le patrimoine et préparer un séjour. Vérifiez toujours les sites cités avant de voyager.",
  "provisionalNote": "Montants, délais et conditions d'accès évoluent — confirmez sur les portails officiels avant toute démarche.",
+ "galleryTitle": "Paysages, parcs et lieux de visite",
+ "galleryIntro": "Aperçu illustré : volcans, gorilles, musée national, sanctuaire de bonobos, fleuve Congo, chutes et réserves. Photos Wikimedia Commons ; conditions d'accès à confirmer sur place.",
+ "creditsTitle": "Crédits photographiques",
+ "creditsNote": "Crédits photographiques : Wikimedia Commons (licences libres, auteurs indiqués sous chaque photo).",
  "unescoTitle": "Patrimoine mondial UNESCO",
  "unescoIntro": "Cinq biens naturels de la RDC inscrits sur la Liste du patrimoine mondial (Centre du patrimoine mondial UNESCO).",
  "highlights": "Institutions et potentiel",

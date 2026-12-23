@@ -17,6 +17,8 @@ export const TOURISM_LINKS = {
 export const UNESCO_SITES = [
  {
  key: "virunga",
+ image: "/images/tourism/virunga.jpg",
+ credit: "Wikimedia Commons — Virunga National Park Landscape",
  titleFr: "Parc national des Virunga",
  titleEn: "Virunga National Park",
  titleKo: "비룽가 국립공원",
@@ -30,6 +32,8 @@ export const UNESCO_SITES = [
  },
  {
  key: "kahuzi",
+ image: "/images/tourism/kahuzi.jpg",
+ credit: "Forest Service, USDA / Wikimedia Commons",
  titleFr: "Parc national de Kahuzi-Biega",
  titleEn: "Kahuzi-Biega National Park",
  titleKo: "카후지비에가 국립공원",
@@ -43,6 +47,8 @@ export const UNESCO_SITES = [
  },
  {
  key: "garamba",
+ image: "/images/tourism/garamba.jpg",
+ credit: "Matthew Luizza / U.S. Fish and Wildlife Service — domaine public",
  titleFr: "Parc national de la Garamba",
  titleEn: "Garamba National Park",
  titleKo: "가람바 국립공원",
@@ -56,6 +62,8 @@ export const UNESCO_SITES = [
  },
  {
  key: "salonga",
+ image: "/images/tourism/salonga.jpg",
+ credit: "Wikimedia Commons — rivière Lulilaka, Salonga",
  titleFr: "Parc national de la Salonga",
  titleEn: "Salonga National Park",
  titleKo: "살롱가 국립공원",
@@ -69,6 +77,8 @@ export const UNESCO_SITES = [
  },
  {
  key: "okapi",
+ image: "/images/tourism/okapi.jpg",
+ credit: "k7hpn / Wikimedia Commons, CC BY 2.0",
  titleFr: "Réserve de faune à okapis",
  titleEn: "Okapi Wildlife Reserve",
  titleKo: "오카피 야생동물 보호구역",
@@ -81,6 +91,208 @@ export const UNESCO_SITES = [
  "1996년 등재. 북동부 밀림. 오카피와 뛰어난 산림 생물다양성으로 유명합니다.",
  },
 ] as const;
+
+export type TourismLocale = "fr" | "en" | "ko";
+
+export const TOURISM_HERO = [
+ {
+ image: "/images/tourism/nyiragongo.jpg",
+ altFr: "Lac de lave du Nyiragongo, parc des Virunga",
+ altEn: "Nyiragongo lava lake, Virunga National Park",
+ altKo: "비룽가 니라공고 용암호",
+ },
+ {
+ image: "/images/tourism/zongo.jpg",
+ altFr: "Chutes de Zongo, Kongo-Central",
+ altEn: "Zongo Falls, Kongo Central",
+ altKo: "콩고중앙 종고 폭포",
+ },
+] as const;
+
+/** Lieux de visite : musées, sanctuaires, fleuve, chutes — photos Wikimedia Commons. */
+export const TOURISM_PLACES = [
+ {
+ key: "nyiragongo",
+ image: "/images/tourism/nyiragongo.jpg",
+ credit: "Cai Tjeenk Willink / Wikimedia Commons, CC BY-SA 3.0",
+ titleFr: "Nyiragongo",
+ titleEn: "Nyiragongo",
+ titleKo: "니라공고",
+ placeFr: "Nord-Kivu · Virunga",
+ placeEn: "North Kivu · Virunga",
+ placeKo: "북키부 · 비룽가",
+ bodyFr:
+ "Volcan actif du parc des Virunga. Le lac de lave du cratère est l'un des sites naturels les plus connus de l'Est de la RDC. Accès soumis aux conditions ICCN / gestionnaires.",
+ bodyEn:
+ "Active volcano in Virunga National Park. The crater lava lake is one of the best-known natural sites in eastern DRC. Access depends on ICCN / site managers.",
+ bodyKo:
+ "비룽가 국립공원의 활화산. 화구 용암호는 동부 콩고의 대표 자연 명소입니다. 출입은 ICCN·관리 기관 조건을 따릅니다.",
+ },
+ {
+ key: "gorilla",
+ image: "/images/tourism/kahuzi-gorilla.jpg",
+ credit: "Wikimedia Commons — Kahuzi-Biega",
+ titleFr: "Gorille de Grauer",
+ titleEn: "Grauer's gorilla",
+ titleKo: "그라워 고릴라",
+ placeFr: "Kahuzi-Biega · Sud-Kivu",
+ placeEn: "Kahuzi-Biega · South Kivu",
+ placeKo: "카후지비에가 · 남키부",
+ bodyFr:
+ "Le parc de Kahuzi-Biega protège le gorille des plaines de l'Est. Les visites encadrées dépendent des autorisations en vigueur.",
+ bodyEn:
+ "Kahuzi-Biega National Park protects the eastern lowland gorilla. Guided visits depend on current permits.",
+ bodyKo:
+ "카후지비에가 국립공원은 동부 저지고릴라를 보호합니다. 가이드 방문은 당시 허가 조건에 따릅니다.",
+ },
+ {
+ key: "museum",
+ image: "/images/tourism/museum-building.jpg",
+ credit: "Wikimedia Commons — Musée national de la RDC",
+ titleFr: "Musée national de la RDC",
+ titleEn: "National Museum of the DRC",
+ titleKo: "콩고민주공화국 국립박물관",
+ placeFr: "Kinshasa · Lingwala",
+ placeEn: "Kinshasa · Lingwala",
+ placeKo: "킨샤사 · 링괄라",
+ bodyFr:
+ "Musée d'art et d'ethnographie ouvert en 2019 à Kinshasa. Collections liées à l'histoire et aux cultures du pays.",
+ bodyEn:
+ "Art and ethnography museum opened in 2019 in Kinshasa, with collections on the country's history and cultures.",
+ bodyKo:
+ "2019년 킨샤사에 개관한 예술·민족지 박물관. 국가의 역사와 문화 소장품을 전시합니다.",
+ },
+ {
+ key: "lokole",
+ image: "/images/tourism/museum.jpg",
+ credit: "Wikimedia Commons — lokolé, Musée national",
+ titleFr: "Collections du musée national",
+ titleEn: "National Museum collections",
+ titleKo: "국립박물관 소장품",
+ placeFr: "Kinshasa",
+ placeEn: "Kinshasa",
+ placeKo: "킨샤사",
+ bodyFr:
+ "Instruments, objets rituels et pièces patrimoniales présentés au Musée national, dont le lokolé.",
+ bodyEn:
+ "Instruments, ritual objects and heritage pieces displayed at the National Museum, including the lokole slit drum.",
+ bodyKo:
+ "국립박물관에 전시된 악기·의례 용품·유산. 로콜레 포함.",
+ },
+ {
+ key: "lola",
+ image: "/images/tourism/lola.jpg",
+ credit: "Wikimedia Commons — Lola ya Bonobo",
+ titleFr: "Lola ya Bonobo",
+ titleEn: "Lola ya Bonobo",
+ titleKo: "롤라 야 보노보",
+ placeFr: "Kinshasa",
+ placeEn: "Kinshasa",
+ placeKo: "킨샤사",
+ bodyFr:
+ "Sanctuaire pour bonobos orphelins en périphérie de Kinshasa. Visites selon les règles du site.",
+ bodyEn:
+ "Sanctuary for orphaned bonobos on the outskirts of Kinshasa. Visits follow site rules.",
+ bodyKo:
+ "킨샤사 외곽의 고아 보노보 보호소. 방문은 현장 규정을 따릅니다.",
+ },
+ {
+ key: "kinshasa",
+ image: "/images/tourism/kinshasa.jpg",
+ credit: "Wikimedia Commons — fleuve Congo, Kinshasa",
+ titleFr: "Fleuve Congo à Kinshasa",
+ titleEn: "Congo River in Kinshasa",
+ titleKo: "킨샤사 콩고강",
+ placeFr: "Kinshasa · Pool Malebo",
+ placeEn: "Kinshasa · Malebo Pool",
+ placeKo: "킨샤사 · 말레보 풀",
+ bodyFr:
+ "La capitale s'ouvre sur le fleuve Congo. L'ONT présente Kinshasa comme porte d'entrée culturelle et urbaine du pays.",
+ bodyEn:
+ "The capital opens onto the Congo River. The ONT presents Kinshasa as the country's cultural and urban gateway.",
+ bodyKo:
+ "수도는 콩고강과 맞닿아 있습니다. ONT는 킨샤사를 문화·도시 관문으로 소개합니다.",
+ },
+ {
+ key: "boyoma",
+ image: "/images/tourism/boyoma.jpg",
+ credit: "Julien Harneis / Wikimedia Commons",
+ titleFr: "Chutes Boyoma",
+ titleEn: "Boyoma Falls",
+ titleKo: "보요마 폭포",
+ placeFr: "Kisangani · Tshopo",
+ placeEn: "Kisangani · Tshopo",
+ placeKo: "키상가니 · 초포",
+ bodyFr:
+ "Anciennement Stanley Falls : succession de rapides sur le fleuve Congo, avec la pêche traditionnelle aux nasses.",
+ bodyEn:
+ "Formerly Stanley Falls: a series of rapids on the Congo River, known for traditional basket fishing.",
+ bodyKo:
+ "옛 스탠리 폭포. 콩고강의 연속 급류와 전통 통발 낚시로 알려져 있습니다.",
+ },
+ {
+ key: "zongo",
+ image: "/images/tourism/zongo.jpg",
+ credit: "Wikimedia Commons — chutes de Zongo",
+ titleFr: "Chutes de Zongo",
+ titleEn: "Zongo Falls",
+ titleKo: "종고 폭포",
+ placeFr: "Kongo-Central",
+ placeEn: "Kongo Central",
+ placeKo: "콩고중앙",
+ bodyFr:
+ "Chutes spectaculaires sur la rivière Inkisi, accessibles depuis la région de Kinshasa selon les conditions locales.",
+ bodyEn:
+ "Dramatic falls on the Inkisi River, reachable from the Kinshasa region depending on local conditions.",
+ bodyKo:
+ "잉키시강의 장대한 폭포. 현지 여건에 따라 킨샤사 권역에서 접근할 수 있습니다.",
+ },
+ {
+ key: "botanical",
+ image: "/images/tourism/botanical.jpg",
+ credit: "Wikimedia Commons — jardin botanique de Kinshasa",
+ titleFr: "Jardin botanique de Kinshasa",
+ titleEn: "Kinshasa Botanical Garden",
+ titleKo: "킨샤사 식물원",
+ placeFr: "Kinshasa",
+ placeEn: "Kinshasa",
+ placeKo: "킨샤사",
+ bodyFr:
+ "Espace botanique et zoologique urbain cité parmi les sites gérés dans le réseau ICCN / institutions locales.",
+ bodyEn:
+ "Urban botanical and zoological site listed among places managed with ICCN / local institutions.",
+ bodyKo:
+ "ICCN·현지 기관이 관리하는 도시 식물·동물 공간으로 소개됩니다.",
+ },
+ {
+ key: "epulu",
+ image: "/images/tourism/epulu.jpg",
+ credit: "Wikimedia Commons — réserve d'Epulu",
+ titleFr: "Rivière Epulu",
+ titleEn: "Epulu River",
+ titleKo: "에풀루강",
+ placeFr: "Réserve de faune à okapis",
+ placeEn: "Okapi Wildlife Reserve",
+ placeKo: "오카피 야생동물 보호구역",
+ bodyFr:
+ "Paysage forestier de la réserve à okapis, autour d'Epulu, au cœur de la forêt de l'Ituri.",
+ bodyEn:
+ "Forest landscape of the okapi reserve around Epulu, in the Ituri Forest.",
+ bodyKo:
+ "이투리 숲, 에풀루 일대 오카피 보호구역의 산림 경관.",
+ },
+] as const;
+
+export function tourismText(
+ locale: TourismLocale,
+ fr: string,
+ en: string,
+ ko: string,
+): string {
+ if (locale === "ko") return ko;
+ if (locale === "en") return en;
+ return fr;
+}
 
 export const TOURISM_HIGHLIGHTS = [
  {

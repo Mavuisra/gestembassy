@@ -9,6 +9,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  VITE_DJANGO_ADMIN_URL = "https://gestembassy.onrender.com/admin/"
 
 # Remplacer l’URL Render après le premier déploiement API.
 # Sans proxy : définir VITE_API_BASE=https://VOTRE-API.onrender.com/api/v1 dans l’UI Netlify.

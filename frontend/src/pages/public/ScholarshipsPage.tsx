@@ -6,6 +6,7 @@ import {
  SCHOLARSHIP_PROGRAMS,
  SCHOLARSHIP_STEPS,
 } from "../../shared/content/scholarships";
+import { payloadList, payloadLocaleItems, useEditorialPage } from "../../shared/hooks/useEditorialPage";
 import { usePageTitle } from "../../shared/hooks/usePageTitle";
 import { PageShell } from "../../shared/ui/PageShell";
 import { ProvisionalBadge } from "../../shared/ui/ProvisionalBadge";
@@ -14,13 +15,15 @@ export function ScholarshipsPage() {
  const { t, i18n } = useTranslation();
  usePageTitle("scholarships.title");
  const locale = i18n.language.startsWith("ko") ? "ko" : i18n.language.startsWith("en") ? "en" : "fr";
- const steps = SCHOLARSHIP_STEPS[locale];
+ const editorial = useEditorialPage("scholarships", locale);
+ const programs = payloadList(editorial?.payload, "programs", SCHOLARSHIP_PROGRAMS);
+ const steps = payloadLocaleItems(editorial?.payload, "steps", locale, SCHOLARSHIP_STEPS[locale]);
 
  return (
  <PageShell
  eyebrow={t("scholarships.eyebrow")}
- title={t("scholarships.title")}
- subtitle={t("scholarships.intro")}
+ title={editorial?.title || t("scholarships.title")}
+ subtitle={editorial?.intro || t("scholarships.intro")}
  crumbs={[
  { label: t("nav.home"), to: "/" },
  { label: t("scholarships.title") },
@@ -35,7 +38,7 @@ export function ScholarshipsPage() {
  <h2 className="text-xl font-bold text-navy">{t("scholarships.programs")}</h2>
  <p className="mt-2 max-w-3xl text-sm text-muted">{t("scholarships.programsIntro")}</p>
  <div className="mt-6 grid gap-4 lg:grid-cols-3">
- {SCHOLARSHIP_PROGRAMS.map((program) => (
+ {programs.map((program) => (
  <article key={program.key} className="border border-line border-l-4 border-l-gold bg-white p-5">
  <div className="flex items-start gap-3">
  <div className="grid h-10 w-10 shrink-0 place-items-center bg-[rgba(74,143,212,0.1)] text-navy">

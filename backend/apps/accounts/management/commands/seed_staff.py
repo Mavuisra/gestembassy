@@ -1,24 +1,37 @@
-"""Crée / réaffirme les comptes admin et agent pour la démo (local + Render)."""
+"""Crée les comptes admin et agent de démo s'ils n'existent pas encore."""
 
+from __future__ import annotations
+
+import os
+
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
 from apps.accounts.models import StaffProfile
 
-# Identifiants de démo — documentés dans README.md (à changer hors démo publique)
 DEMO_ADMIN_USERNAME = "admin"
 DEMO_ADMIN_EMAIL = "admin@ambadrcor.local"
-DEMO_ADMIN_PASSWORD = "AdminChangeMe!2026"
-
 DEMO_AGENT_EMAIL = "agent@ambadrcor.local"
-DEMO_AGENT_PASSWORD = "AgentChangeMe!2026"
+
+
+def _password(env_key: str, demo_fallback: str) -> str:
+    configured = os.getenv(env_key, "").strip()
+    if configured:
+        return configured
+    if getattr(settings, "DEBUG", False):
+        return demo_fallback
+    return demo_fallback
 
 
 def ensure_demo_staff_accounts() -> dict[str, bool]:
     """
-    Idempotent : recrée / met à jour admin Django + agent back-office.
-    À appeler au boot Render pour que les identifiants survivent au reset SQLite.
+    Idempotent : crée admin Django + agent back-office s'ils manquent.
+    Ne réécrit jamais le mot de passe d'un compte déjà existant.
     """
+    admin_password = _password("DJANGO_ADMIN_PASSWORD", "AdminChangeMe!2026")
+    agent_password = _password("BACKOFFICE_AGENT_PASSWORD", "AgentChangeMe!2026")
+
     admin, admin_created = User.objects.get_or_create(
         username=DEMO_ADMIN_USERNAME,
         defaults={
@@ -32,7 +45,8 @@ def ensure_demo_staff_accounts() -> dict[str, bool]:
     admin.is_staff = True
     admin.is_superuser = True
     admin.is_active = True
-    admin.set_password(DEMO_ADMIN_PASSWORD)
+    if admin_created or not admin.has_usable_password():
+        admin.set_password(admin_password)
     admin.save()
     StaffProfile.objects.update_or_create(
         user=admin,
@@ -54,7 +68,8 @@ def ensure_demo_staff_accounts() -> dict[str, bool]:
     agent.email = DEMO_AGENT_EMAIL
     agent.is_staff = True
     agent.is_active = True
-    agent.set_password(DEMO_AGENT_PASSWORD)
+    if agent_created or not agent.has_usable_password():
+        agent.set_password(agent_password)
     agent.save()
     StaffProfile.objects.update_or_create(
         user=agent,
@@ -64,7 +79,6 @@ def ensure_demo_staff_accounts() -> dict[str, bool]:
         },
     )
 
-    # Tout autre superuser Django reste admin back-office.
     for other in User.objects.filter(is_superuser=True).exclude(pk=admin.pk):
         other.is_staff = True
         other.save(update_fields=["is_staff"])
@@ -80,19 +94,11 @@ def ensure_demo_staff_accounts() -> dict[str, bool]:
 
 
 class Command(BaseCommand):
-    help = "Crée / met à jour admin Django + agent back-office (démo)."
+    help = "Crée admin Django + agent back-office s'ils n'existent pas."
 
     def handle(self, *args, **options):
         result = ensure_demo_staff_accounts()
-        admin_action = "créé" if result["admin_created"] else "mis à jour"
-        agent_action = "créé" if result["agent_created"] else "mis à jour"
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Admin {admin_action} : {DEMO_ADMIN_USERNAME} / {DEMO_ADMIN_PASSWORD}"
-            )
-        )
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Agent {agent_action} : {DEMO_AGENT_EMAIL} / {DEMO_AGENT_PASSWORD} (rôle admin)"
-            )
-        )
+        admin_action = "créé" if result["admin_created"] else "conservé"
+        agent_action = "créé" if result["agent_created"] else "conservé"
+        self.stdout.write(self.style.SUCCESS(f"Admin {admin_action} : {DEMO_ADMIN_USERNAME}"))
+        self.stdout.write(self.style.SUCCESS(f"Agent {agent_action} : {DEMO_AGENT_EMAIL} (rôle admin)"))

@@ -67,7 +67,21 @@
  "passwordChanged": "Password updated.",
  "editProfile": "Edit my profile",
  "backToDashboard": "Back to my area",
- "formsReuseHint": "Existing forms (linked to your account when signed in):"
+ "formsReuseHint": "These forms remain available and attach to your account when you are signed in.",
+ "otherFormsTitle": "Other procedures",
+ "navLabel": "User area navigation",
+ "nav": {
+ "homeHint": "Overview of your user area.",
+ "casesHint": "Track the status of submitted cases.",
+ "visasHint": "Create or review a visa pre-application.",
+ "passportHint": "Submit a passport request.",
+ "appointmentsHint": "Request or follow a consular appointment.",
+ "notificationsHint": "Read alerts about your cases.",
+ "historyHint": "View the log of your procedures.",
+ "profileHint": "Update your details and password.",
+ "cardHint": "Open the consular registration form.",
+ "civilHint": "Open the civil status form."
+ }
  },
  "cases": {
  "title": "My cases",
@@ -610,6 +624,9 @@
  "linkPotentialites": "Opportunities ANAPI",
  "contactCta": "Contact the Embassy",
  "contactHint": "For guidance or introductions.",
+ "galleryTitle": "Economic landscapes of the DRC",
+ "galleryIntro": "Illustrated overview: minerals, hydropower, Matadi Bridge, agriculture and Kinshasa. Wikimedia Commons photos.",
+ "creditsNote": "Photo credits: Wikimedia Commons (free licences; authors named under each photo).",
  "sources": "Sources: ANAPI (anapi.cd); Investment Code; Primature / AIM Congress 2025; ANAPI KOTRA MoU (June 2024)."
  },
  "tourism": {
@@ -617,6 +634,10 @@
  "title": "Visit the DRC",
  "intro": "Information from official public sources (ONT, ICCN, UNESCO, DGM e-visa, ANAPI) to explore heritage and prepare a trip. Always verify the cited websites before travelling.",
  "provisionalNote": "Fees, timelines and access rules change — confirm on official portals before any application.",
+ "galleryTitle": "Landscapes, parks and places to visit",
+ "galleryIntro": "Illustrated overview: volcanoes, gorillas, national museum, bonobo sanctuary, Congo River, falls and reserves. Wikimedia Commons photos; confirm access conditions locally.",
+ "creditsTitle": "Photo credits",
+ "creditsNote": "Photo credits: Wikimedia Commons (free licenses; authors listed under each photo).",
  "unescoTitle": "UNESCO World Heritage",
  "unescoIntro": "Five natural World Heritage properties of the DRC on the UNESCO World Heritage List.",
  "highlights": "Institutions and potential",

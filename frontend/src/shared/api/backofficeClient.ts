@@ -62,11 +62,37 @@ export async function boPost<T>(path: string, body: unknown, token?: string): Pr
   return json.data;
 }
 
-export async function boGet<T>(path: string, token: string): Promise<T> {
+export async function boGet<T>(path: string, token: string, init?: { signal?: AbortSignal }): Promise<T> {
   const response = await fetch(`${API_BASE}/backoffice${path}`, {
     headers: headers(token),
+    signal: init?.signal,
   });
   if (response.status === 0) throw new ApiRequestAbortedError();
+  const json = await parseEnvelope<T>(response);
+  if (!response.ok || !json.success || json.data === null) {
+    handleAuthFailure(response, json);
+  }
+  return json.data;
+}
+
+export async function boPut<T>(path: string, token: string, body: unknown): Promise<T> {
+  const response = await fetch(`${API_BASE}/backoffice${path}`, {
+    method: "PUT",
+    headers: headers(token),
+    body: JSON.stringify(body),
+  });
+  const json = await parseEnvelope<T>(response);
+  if (!response.ok || !json.success || json.data === null) {
+    handleAuthFailure(response, json);
+  }
+  return json.data;
+}
+
+export async function boDelete<T>(path: string, token: string): Promise<T> {
+  const response = await fetch(`${API_BASE}/backoffice${path}`, {
+    method: "DELETE",
+    headers: headers(token),
+  });
   const json = await parseEnvelope<T>(response);
   if (!response.ok || !json.success || json.data === null) {
     handleAuthFailure(response, json);

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "../../shared/i18n";
 
 export const STATUS_LABELS: Record<string, string> = {
  draft: "Brouillon",
@@ -17,12 +19,27 @@ export const STATUS_LABELS: Record<string, string> = {
  closed: "Clôturé",
 };
 
+export function statusLabel(status: string): string {
+  const key = `bo.status.${status}`;
+  const translated = i18n.t(key);
+  if (translated !== key) return translated;
+  return STATUS_LABELS[status] ?? status;
+}
+
 export const TYPE_LABELS: Record<string, string> = {
  visa: "Visa",
  passport: "Passeport",
  civil: "État civil",
  consular: "Consulaire",
+ appointment: "Rendez-vous",
 };
+
+export function typeLabel(caseType: string): string {
+  const key = `bo.type.${caseType}`;
+  const translated = i18n.t(key);
+  if (translated !== key) return translated;
+  return TYPE_LABELS[caseType] ?? caseType;
+}
 
 export function statusTone(status: string): string {
  switch (status) {
@@ -49,13 +66,33 @@ export function statusTone(status: string): string {
 }
 
 export function StatusBadge({ status }: { status: string }) {
- return (
- <span
- className={`inline-flex border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${statusTone(status)}`}
- >
- {STATUS_LABELS[status] ?? status}
- </span>
- );
+  const { t } = useTranslation();
+  const key = `bo.status.${status}`;
+  const label = t(key);
+  return (
+    <span
+      className={`inline-flex border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${statusTone(status)}`}
+    >
+      {label === key ? (STATUS_LABELS[status] ?? status) : label}
+    </span>
+  );
+}
+
+export function StatusOptions({ statuses }: { statuses: string[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {statuses.map((status) => {
+        const key = `bo.status.${status}`;
+        const label = t(key);
+        return (
+          <option key={status} value={status}>
+            {label === key ? (STATUS_LABELS[status] ?? status) : label}
+          </option>
+        );
+      })}
+    </>
+  );
 }
 
 export function PageHeader({
@@ -134,7 +171,8 @@ export function KpiCard({
 export function formatDate(value?: string | null): string {
  if (!value) return "…";
  try {
- return new Date(value).toLocaleString("fr-FR", {
+ const locale = i18n.language.startsWith("ko") ? "ko-KR" : i18n.language.startsWith("en") ? "en-GB" : "fr-FR";
+ return new Date(value).toLocaleString(locale, {
  day: "2-digit",
  month: "short",
  year: "numeric",
@@ -149,7 +187,8 @@ export function formatDate(value?: string | null): string {
 export function formatDay(value?: string | null): string {
  if (!value) return "…";
  try {
- return new Date(value).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+ const locale = i18n.language.startsWith("ko") ? "ko-KR" : i18n.language.startsWith("en") ? "en-GB" : "fr-FR";
+ return new Date(value).toLocaleDateString(locale, { day: "2-digit", month: "short" });
  } catch {
  return value;
  }

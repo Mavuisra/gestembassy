@@ -8,6 +8,7 @@ from apps.public_content.models import (
     FaqItem,
     NewsArticle,
     VisaCategory,
+    EditorialPage,
 )
 
 
@@ -35,6 +36,12 @@ class ConsularServiceAdmin(admin.ModelAdmin):
 class VisaCategoryAdmin(admin.ModelAdmin):
     list_display = ("title_fr", "is_published", "is_provisional", "sort_order")
     prepopulated_fields = {"slug": ("title_fr",)}
+
+
+@admin.register(EditorialPage)
+class EditorialPageAdmin(admin.ModelAdmin):
+    list_display = ("slug", "title_fr", "is_published", "is_provisional", "updated_at")
+    list_filter = ("is_published", "is_provisional")
 
 
 @admin.register(ContactMessage)

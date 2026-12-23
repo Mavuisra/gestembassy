@@ -16,6 +16,7 @@ htmlcov/
 # Node
 frontend/node_modules/
 frontend/dist/
+frontend/coverage/
 
 # IDE / OS
 .DS_Store

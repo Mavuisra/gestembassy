@@ -14,9 +14,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 import { boGet } from "../../shared/api/backofficeClient";
 import { useStaffAuth } from "../../shared/auth/StaffAuthContext";
-import { CHART_COLORS, STATUS_LABELS, TYPE_LABELS, formatDate, formatDay } from "./ui";
+import { canAccessPath } from "../../shared/backoffice/nav";
+import { CHART_COLORS, formatDate, formatDay, statusLabel, typeLabel } from "./ui";
 
 type Recent = {
   case_type: string;
@@ -64,44 +66,37 @@ type Stats = {
 
 const PIE_COLORS = [CHART_COLORS.navy, "#f59e0b", "#10b981", "#8b5cf6"];
 
-function actionLabel(action: string, entityType: string, ref: string): string {
-  const map: Record<string, string> = {
-    status_change: "Statut mis à jour",
-    staff_email: "E-mail envoyé",
-    staff_login: "Connexion agent",
-    appointment_status: "Rendez-vous mis à jour",
-    incident_create: "Incident créé",
-    incident_update: "Incident mis à jour",
-    document_download: "Document téléchargé",
-    news_publish: "Actualité publiée",
-  };
-  return `${map[action] ?? action} · ${entityType} ${ref}`;
-}
-
-function pendingBadge(status: string): { label: string; className: string } {
-  if (status === "needs_info") return { label: "Complément", className: "bo-chip bo-chip-amber" };
-  if (status === "under_review") return { label: "En examen", className: "bo-chip bo-chip-blue" };
-  if (status === "submitted") return { label: "Soumis", className: "bo-chip bo-chip-slate" };
-  return { label: STATUS_LABELS[status] ?? status, className: "bo-chip bo-chip-slate" };
-}
-
-function actionCta(status: string): string {
-  if (status === "needs_info") return "Vérifier";
-  if (status === "under_review") return "Voir";
-  return "Traiter";
-}
-
 export function BackofficeDashboardPage() {
+  const { t } = useTranslation();
   const { token, user } = useStaffAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
+
+  function actionLabel(action: string, entityType: string, ref: string): string {
+    const key = `bo.dashboard.action.${action}`;
+    const label = t(key);
+    return `${label === key ? action : label} · ${entityType} ${ref}`;
+  }
+
+  function pendingBadge(status: string): { label: string; className: string } {
+    if (status === "needs_info") return { label: statusLabel(status), className: "bo-chip bo-chip-amber" };
+    if (status === "under_review") return { label: statusLabel(status), className: "bo-chip bo-chip-blue" };
+    if (status === "submitted") return { label: statusLabel(status), className: "bo-chip bo-chip-slate" };
+    return { label: statusLabel(status), className: "bo-chip bo-chip-slate" };
+  }
+
+  function actionCta(status: string): string {
+    if (status === "needs_info") return t("bo.dashboard.check");
+    if (status === "under_review") return t("bo.dashboard.view");
+    return t("bo.dashboard.handle");
+  }
 
   useEffect(() => {
     if (!token) return;
     boGet<Stats>("/dashboard/", token)
       .then(setStats)
-      .catch((err) => setError(err instanceof Error ? err.message : "Erreur"));
-  }, [token]);
+      .catch((err) => setError(err instanceof Error ? err.message : t("bo.error")));
+  }, [token, t]);
 
   const total =
     stats?.total_requests ??
@@ -135,14 +130,14 @@ export function BackofficeDashboardPage() {
   const pieData = useMemo(() => {
     const by = stats?.by_type ?? {};
     const rows = [
-      { name: "Visas", value: by.visa ?? 0 },
-      { name: "Passeports", value: by.passport ?? 0 },
-      { name: "État civil", value: by.civil ?? 0 },
-      { name: "Consulaire", value: by.consular ?? 0 },
+      { name: t("bo.nav.visas"), value: by.visa ?? 0 },
+      { name: t("bo.nav.passports"), value: by.passport ?? 0 },
+      { name: t("bo.nav.civil"), value: by.civil ?? 0 },
+      { name: t("bo.nav.consular"), value: by.consular ?? 0 },
     ].filter((r) => r.value > 0);
     const sum = rows.reduce((a, b) => a + b.value, 0) || 1;
     return rows.map((r) => ({ ...r, pct: Math.round((r.value / sum) * 100) }));
-  }, [stats]);
+  }, [stats, t]);
 
   const pendingRows = (stats?.recent_requests ?? []).filter((r) =>
     ["submitted", "under_review", "needs_info"].includes(r.status),
@@ -152,36 +147,48 @@ export function BackofficeDashboardPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-navy">Tableau de bord</h1>
+          <h1 className="text-2xl font-extrabold text-navy">{t("bo.dashboard.title")}</h1>
           <p className="mt-1 text-sm text-muted">
-            Données issues de la base · {user?.display_name || user?.email || "Agent"}
-            {user?.role ? ` · ${user.role}` : ""}
+            {t("bo.dashboard.fromDb")} · {user?.display_name || user?.email || t("bo.col.agent")}
+            {user?.role ? ` · ${t(`bo.role.${user.role}`, { defaultValue: user.role })}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/backoffice/demandes" className="btn-navy">
-            Traiter les demandes
-          </Link>
-          <Link
-            to="/backoffice/incidents"
-            className="border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy"
-          >
-            Incidents{stats?.incidents_open ? ` (${stats.incidents_open})` : ""}
-          </Link>
+          {canAccessPath(user?.role, "/backoffice/demandes") ? (
+            <Link to="/backoffice/demandes" className="btn-navy">
+              {t("bo.dashboard.process")}
+            </Link>
+          ) : null}
+          {canAccessPath(user?.role, "/backoffice/incidents") ? (
+            <Link
+              to="/backoffice/incidents"
+              className="border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy"
+            >
+              {t("bo.dashboard.incidents")}
+              {stats?.incidents_open ? ` (${stats.incidents_open})` : ""}
+            </Link>
+          ) : canAccessPath(user?.role, "/backoffice/contacts") ? (
+            <Link
+              to="/backoffice/contacts"
+              className="border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy"
+            >
+              {t("bo.nav.contacts")}
+            </Link>
+          ) : null}
         </div>
       </div>
 
       {error ? <p className="text-sm text-rdc-red">{error}</p> : null}
-      {!stats && !error ? <p className="text-sm text-muted">Chargement…</p> : null}
+      {!stats && !error ? <p className="text-sm text-muted">{t("bo.loading")}</p> : null}
 
       {stats ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: "Demandes totales", value: total, icon: FolderOpen, tone: "blue" },
-              { label: "Dossiers traités", value: treated, icon: CheckCircle2, tone: "green" },
-              { label: "En attente", value: pending, icon: Clock3, tone: "orange" },
-              { label: "RDV à venir", value: appointments, icon: CalendarDays, tone: "purple" },
+              { label: t("bo.dashboard.total"), value: total, icon: FolderOpen, tone: "blue" },
+              { label: t("bo.dashboard.treated"), value: treated, icon: CheckCircle2, tone: "green" },
+              { label: t("bo.dashboard.pending"), value: pending, icon: Clock3, tone: "orange" },
+              { label: t("bo.dashboard.upcoming"), value: appointments, icon: CalendarDays, tone: "purple" },
             ].map((kpi) => {
               const Icon = kpi.icon;
               return (
@@ -199,12 +206,12 @@ export function BackofficeDashboardPage() {
           <div className="grid gap-4 xl:grid-cols-3">
             <section className="bo-card xl:col-span-2">
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <h2 className="text-sm font-bold text-navy">Entrées (14 jours)</h2>
+                <h2 className="text-sm font-bold text-navy">{t("bo.dashboard.entries")}</h2>
               </div>
               <div className="h-72 p-4">
                 {lineData.every((d) => d.total === 0) ? (
                   <p className="flex h-full items-center justify-center text-sm text-muted">
-                    Aucune entrée sur la période.
+                    {t("bo.dashboard.noEntries")}
                   </p>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
@@ -225,7 +232,7 @@ export function BackofficeDashboardPage() {
                       <Line
                         type="monotone"
                         dataKey="visa"
-                        name="Visa"
+                        name={t("bo.type.visa")}
                         stroke={CHART_COLORS.blue}
                         strokeWidth={2}
                         dot={false}
@@ -233,7 +240,7 @@ export function BackofficeDashboardPage() {
                       <Line
                         type="monotone"
                         dataKey="passport"
-                        name="Passeport"
+                        name={t("bo.type.passport")}
                         stroke="#10b981"
                         strokeWidth={2}
                         dot={false}
@@ -246,11 +253,11 @@ export function BackofficeDashboardPage() {
 
             <section className="bo-card">
               <div className="border-b border-line px-5 py-4">
-                <h2 className="text-sm font-bold text-navy">Répartition par type</h2>
+                <h2 className="text-sm font-bold text-navy">{t("bo.dashboard.byType")}</h2>
               </div>
               <div className="h-52 px-2 pt-2">
                 {pieData.length === 0 ? (
-                  <p className="flex h-full items-center justify-center text-sm text-muted">Aucune donnée.</p>
+                  <p className="flex h-full items-center justify-center text-sm text-muted">{t("bo.dashboard.noData")}</p>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -290,7 +297,7 @@ export function BackofficeDashboardPage() {
           <div className="grid gap-4 xl:grid-cols-3">
             <section className="bo-card xl:col-span-1">
               <div className="border-b border-line px-5 py-4">
-                <h2 className="text-sm font-bold text-navy">Journal récent</h2>
+                <h2 className="text-sm font-bold text-navy">{t("bo.dashboard.journal")}</h2>
               </div>
               <ul className="divide-y divide-line">
                 {(stats.recent_activity ?? []).slice(0, 8).map((a) => (
@@ -305,28 +312,28 @@ export function BackofficeDashboardPage() {
                   </li>
                 ))}
                 {(stats.recent_activity ?? []).length === 0 ? (
-                  <li className="px-5 py-6 text-sm text-muted">Aucune activité enregistrée.</li>
+                  <li className="px-5 py-6 text-sm text-muted">{t("bo.dashboard.noActivity")}</li>
                 ) : null}
               </ul>
             </section>
 
             <section className="bo-card xl:col-span-2">
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <h2 className="text-sm font-bold text-navy">Demandes en attente</h2>
+                <h2 className="text-sm font-bold text-navy">{t("bo.dashboard.pendingRequests")}</h2>
                 <Link
                   to="/backoffice/demandes"
                   className="text-xs font-bold uppercase tracking-wide text-navy underline"
                 >
-                  Voir tout
+                  {t("bo.dashboard.seeAll")}
                 </Link>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-[11px] uppercase tracking-wide text-muted">
-                      <th className="px-5 py-3 font-bold">Statut</th>
-                      <th className="px-5 py-3 font-bold">Dossier</th>
-                      <th className="px-5 py-3 font-bold">Date</th>
+                      <th className="px-5 py-3 font-bold">{t("bo.col.status")}</th>
+                      <th className="px-5 py-3 font-bold">{t("bo.col.case")}</th>
+                      <th className="px-5 py-3 font-bold">{t("bo.col.date")}</th>
                       <th className="px-5 py-3 font-bold" />
                     </tr>
                   </thead>
@@ -344,7 +351,7 @@ export function BackofficeDashboardPage() {
                           <td className="px-5 py-3">
                             <p className="font-semibold text-navy">{item.reference}</p>
                             <p className="text-xs text-muted">
-                              {TYPE_LABELS[item.case_type] ?? item.case_type}
+                              {typeLabel(item.case_type)}
                               {item.applicant ? ` · ${item.applicant}` : ""}
                             </p>
                           </td>
@@ -363,7 +370,7 @@ export function BackofficeDashboardPage() {
                   </tbody>
                 </table>
                 {pendingRows.length === 0 ? (
-                  <p className="px-5 py-8 text-center text-sm text-muted">Aucune demande en attente.</p>
+                  <p className="px-5 py-8 text-center text-sm text-muted">{t("bo.dashboard.noPending")}</p>
                 ) : null}
               </div>
             </section>

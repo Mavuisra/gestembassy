@@ -338,67 +338,90 @@ def _count_by_day(qs, since):
     return {row["day"].isoformat(): row["count"] for row in rows if row["day"]}
 
 
-def dashboard_stats() -> dict:
+def dashboard_stats(user=None) -> dict:
+    from interfaces.api.backoffice.permissions import ASSISTANCE_ROLES, staff_role
+
+    role = staff_role(user) if user is not None else "admin"
+    can_see_cases = user is None or role in ASSISTANCE_ROLES or getattr(user, "is_superuser", False)
     today = timezone.localdate()
     received_today = (
-        VisaPreApplication.objects.filter(created_at__date=today).count()
-        + PassportRequest.objects.filter(created_at__date=today).count()
-        + CivilStatusRequest.objects.filter(created_at__date=today).count()
-        + ConsularRegistrationRequest.objects.filter(created_at__date=today).count()
+        (
+            VisaPreApplication.objects.filter(created_at__date=today).count()
+            + PassportRequest.objects.filter(created_at__date=today).count()
+            + CivilStatusRequest.objects.filter(created_at__date=today).count()
+            + ConsularRegistrationRequest.objects.filter(created_at__date=today).count()
+        )
+        if can_see_cases
+        else 0
     )
-    recent = list_requests()[:8]
-    series = stats_series(days=14)
-    by_type = {
-        "visa": VisaPreApplication.objects.count(),
-        "passport": PassportRequest.objects.count(),
-        "civil": CivilStatusRequest.objects.count(),
-        "consular": ConsularRegistrationRequest.objects.count(),
-    }
+    recent = list_requests()[:8] if can_see_cases else []
+    series = stats_series(days=14) if can_see_cases else {"by_day": []}
+    by_type = (
+        {
+            "visa": VisaPreApplication.objects.count(),
+            "passport": PassportRequest.objects.count(),
+            "civil": CivilStatusRequest.objects.count(),
+            "consular": ConsularRegistrationRequest.objects.count(),
+        }
+        if can_see_cases
+        else {"visa": 0, "passport": 0, "civil": 0, "consular": 0}
+    )
     total_requests = sum(by_type.values())
     pending = (
-        VisaPreApplication.objects.exclude(status__in=["accepted", "rejected", "draft"]).count()
-        + PassportRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
-        + CivilStatusRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
-        + ConsularRegistrationRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
+        (
+            VisaPreApplication.objects.exclude(status__in=["accepted", "rejected", "draft"]).count()
+            + PassportRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
+            + CivilStatusRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
+            + ConsularRegistrationRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
+        )
+        if can_see_cases
+        else 0
     )
     treated = (
-        VisaPreApplication.objects.filter(status__in=["accepted", "rejected"]).count()
-        + PassportRequest.objects.filter(status__in=["accepted", "rejected"]).count()
-        + CivilStatusRequest.objects.filter(status__in=["accepted", "rejected"]).count()
-        + ConsularRegistrationRequest.objects.filter(status__in=["accepted", "rejected"]).count()
-    )
-    appointments_total = Appointment.objects.count()
-    audit_recent = list(
-        AuditLog.objects.select_related("actor").order_by("-created_at")[:8].values(
-            "id", "action", "entity_type", "entity_ref", "created_at"
+        (
+            VisaPreApplication.objects.filter(status__in=["accepted", "rejected"]).count()
+            + PassportRequest.objects.filter(status__in=["accepted", "rejected"]).count()
+            + CivilStatusRequest.objects.filter(status__in=["accepted", "rejected"]).count()
+            + ConsularRegistrationRequest.objects.filter(status__in=["accepted", "rejected"]).count()
         )
+        if can_see_cases
+        else 0
     )
+    appointments_total = Appointment.objects.count() if can_see_cases else 0
+    audit_qs = AuditLog.objects.select_related("actor").order_by("-created_at")
+    if not can_see_cases:
+        audit_qs = audit_qs.exclude(entity_type__in=["visa", "passport", "civil", "consular", "citizen", "incident"])
+    audit_recent = list(audit_qs[:8].values("id", "action", "entity_type", "entity_ref", "created_at"))
     for row in audit_recent:
         if row.get("created_at"):
             row["created_at"] = row["created_at"].isoformat()
     return {
         "visa_total": by_type["visa"],
-        "visa_pending": VisaPreApplication.objects.exclude(
-            status__in=["accepted", "rejected", "draft"]
-        ).count(),
+        "visa_pending": (
+            VisaPreApplication.objects.exclude(status__in=["accepted", "rejected", "draft"]).count()
+            if can_see_cases
+            else 0
+        ),
         "passport_total": by_type["passport"],
-        "passport_pending": PassportRequest.objects.exclude(
-            status__in=["accepted", "rejected"]
-        ).count(),
+        "passport_pending": (
+            PassportRequest.objects.exclude(status__in=["accepted", "rejected"]).count() if can_see_cases else 0
+        ),
         "civil_total": by_type["civil"],
-        "civil_pending": CivilStatusRequest.objects.exclude(
-            status__in=["accepted", "rejected"]
-        ).count(),
+        "civil_pending": (
+            CivilStatusRequest.objects.exclude(status__in=["accepted", "rejected"]).count() if can_see_cases else 0
+        ),
         "consular_total": by_type["consular"],
-        "consular_pending": ConsularRegistrationRequest.objects.exclude(
-            status__in=["accepted", "rejected"]
-        ).count(),
-        "appointments_upcoming": Appointment.objects.filter(
-            status__in=["requested", "confirmed"]
-        ).count(),
-        "appointments_total": appointments_total,
-        "incidents_open": Incident.objects.exclude(status="closed").count(),
-        "citizens": CitizenProfile.objects.count(),
+        "consular_pending": (
+            ConsularRegistrationRequest.objects.exclude(status__in=["accepted", "rejected"]).count()
+            if can_see_cases
+            else 0
+        ),
+        "appointments_upcoming": Appointment.objects.filter(status__in=["requested", "confirmed"]).count()
+        if can_see_cases
+        else 0,
+        "appointments_total": appointments_total if can_see_cases else 0,
+        "incidents_open": Incident.objects.exclude(status="closed").count() if can_see_cases else 0,
+        "citizens": CitizenProfile.objects.filter(user__is_staff=False).count() if can_see_cases else 0,
         "received_today": received_today,
         "total_requests": total_requests,
         "pending_total": pending,
@@ -406,7 +429,8 @@ def dashboard_stats() -> dict:
         "by_type": by_type,
         "recent_requests": recent,
         "recent_activity": audit_recent,
-        "series": series,
+        "series": series if can_see_cases else {"by_day": []},
+        "can_see_cases": can_see_cases,
     }
 
 

@@ -947,6 +947,29 @@ class AppointmentPdfView(APIView):
         return response
 
 
+class EditorialPageView(APIView):
+    authentication_classes: list = []
+    permission_classes: list = []
+
+    @extend_schema(tags=["Public — Pages"], summary="Page éditoriale publiée")
+    def get(self, request, slug: str):
+        from apps.public_content.models import EditorialPage
+        from interfaces.api.backoffice.cms import localized_page
+
+        locale = request.query_params.get("locale", "fr")
+        page = EditorialPage.objects.filter(slug=slug, is_published=True).first()
+        if page is None:
+            return Response(
+                {
+                    "success": False,
+                    "data": None,
+                    "error": {"message": "Page introuvable.", "code": "not_found"},
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return ok(localized_page(page, locale))
+
+
 class CaseHistoryListView(APIView):
     permission_classes = [IsAuthenticated]
 

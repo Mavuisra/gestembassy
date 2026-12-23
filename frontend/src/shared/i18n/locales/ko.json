@@ -67,7 +67,21 @@
  "passwordChanged": "비밀번호가 업데이트되었습니다.",
  "editProfile": "프로필 수정",
  "backToDashboard": "내 공간으로 돌아가기",
- "formsReuseHint": "기존 양식(로그인 시 계정에 연결됨):"
+ "formsReuseHint": "로그인하면 이 양식이 계정에 연결됩니다.",
+ "otherFormsTitle": "기타 절차",
+ "navLabel": "이용자 공간 메뉴",
+ "nav": {
+ "homeHint": "이용자 공간 개요.",
+ "casesHint": "제출한 서류 상태를 확인합니다.",
+ "visasHint": "비자 사전신청을 작성하거나 확인합니다.",
+ "passportHint": "여권 신청을 제출합니다.",
+ "appointmentsHint": "영사 예약을 요청하거나 확인합니다.",
+ "notificationsHint": "서류 관련 알림을 확인합니다.",
+ "historyHint": "절차 기록을 확인합니다.",
+ "profileHint": "개인 정보와 비밀번호를 수정합니다.",
+ "cardHint": "영사 등록 양식을 엽니다.",
+ "civilHint": "민원 양식을 엽니다."
+ }
  },
  "cases": {
  "title": "내 서류",
@@ -610,6 +624,9 @@
  "linkPotentialites": "투자 잠재력 ANAPI",
  "contactCta": "대사관 문의",
  "contactHint": "안내 또는 연결을 원하시면.",
+ "galleryTitle": "콩고의 경제 풍경",
+ "galleryIntro": "광물, 수력, 마타디 다리, 농업, 킨샤사를 사진으로 소개합니다. 사진은 Wikimedia Commons입니다.",
+ "creditsNote": "사진 출처: Wikimedia Commons(자유 라이선스, 각 사진 아래 작가 표기).",
  "sources": "출처: ANAPI(anapi.cd); 투자법; 총리실/AIM Congress 2025; ANAPI KOTRA 양해각서(2024.6)."
  },
  "tourism": {
@@ -617,6 +634,10 @@
  "title": "콩고 방문",
  "intro": "ONT·ICCN·유네스코·DGM e-visa·ANAPI 등 공식 공개 자료 기반 안내입니다. 여행 전 반드시 해당 사이트를 재확인하세요.",
  "provisionalNote": "요금·기한·출입 조건은 변경될 수 있으니 공식 포털에서 확인 후 진행하세요.",
+ "galleryTitle": "풍경, 공원, 방문지",
+ "galleryIntro": "화산, 고릴라, 국립박물관, 보노보 보호소, 콩고강, 폭포, 보호구역 사진 안내. Wikimedia Commons 사진이며 출입 조건은 현장에서 확인하세요.",
+ "creditsTitle": "사진 출처",
+ "creditsNote": "사진 출처: Wikimedia Commons(자유 라이선스, 각 사진 아래 작가 표기).",
  "unescoTitle": "유네스코 세계유산",
  "unescoIntro": "콩고민주공화국의 세계유산 목록 자연유산 5곳(유네스코 세계유산센터).",
  "highlights": "기관과 잠재력",

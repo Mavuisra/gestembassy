@@ -13,6 +13,7 @@ from interfaces.api.views import (
     ConsularServiceDetailView,
     ConsularServiceListView,
     ContactCreateView,
+    EditorialPageView,
     FaqListView,
     HealthView,
     LoginCitizenView,
@@ -41,6 +42,7 @@ urlpatterns = [
     path("services/<slug:slug>/", ConsularServiceDetailView.as_view(), name="api-services-detail"),
     path("visas/", VisaCategoryListView.as_view(), name="api-visas-list"),
     path("contact/", ContactCreateView.as_view(), name="api-contact-create"),
+    path("pages/<slug:slug>/", EditorialPageView.as_view(), name="api-editorial-page"),
     path(
         "consular-registration/",
         ConsularRegistrationCreateView.as_view(),
